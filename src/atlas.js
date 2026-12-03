@@ -40,8 +40,8 @@ export function atlas(state, selected, camera, action) {
   }
   const ring = (r) =>
     `<circle class="medal" r="${r}"/><circle class="rim" r="${r - 5}"/>`;
-  const label = (str, y) =>
-    `<text y="${y}" class="map-label">${esc(str)}</text>`;
+  const label = (str, y, sub = false) =>
+    `<text y="${y}" class="map-label${sub ? " sub" : ""}">${esc(str)}</text>`;
   let edges = "",
     nodes = "";
   const overview = [];
@@ -68,7 +68,8 @@ export function atlas(state, selected, camera, action) {
           s.unlocked_at
             ? rank(p.level) + " · " + t("level") + " " + number(p.level)
             : t("locked"),
-          76,
+          74,
+          true,
         ) +
         (s.unlocked_at && open
           ? `<g class="task-badge" transform="translate(27 -27)"><circle r="13"/><text y="5">${number(open)}</text></g>`
@@ -96,7 +97,7 @@ export function atlas(state, selected, camera, action) {
         ring(27) +
           `<text class="map-rank" y="6">${r === "Monarch" ? "♛" : r}</text>` +
           label(text, 47) +
-          label(caption, 66),
+          label(caption, 64, true),
         `data-step="${n}" data-current="${j === 0}" style="--ink:${color};opacity:${opacity}"`,
       );
       points.push({ x: px, y: py });

@@ -6,7 +6,7 @@ import {
   rewardPresentation,
 } from "./events.js";
 import { atlas, branchTitle } from "./atlas.js";
-import { api, mutate, token, makeToken } from "./api.js";
+import { api, mutate } from "./api.js";
 import {
   t,
   lang,
@@ -318,9 +318,8 @@ function resultForm(id) {
     toast(t("error.skill_locked"), true);
     return;
   }
-  const bound = state.device?.status === "approved";
   const d = dialog(
-    `<div class="eyebrow">${esc(task.code)}</div><h2>${esc(task.title)}</h2><form id="result-form">${input("x", t("result") + ` / ${task.y}`, "number", task.accepted_x, `min="${task.accepted_x}" max="${task.y}" step="1" required`)}<label>${t("comment")}<textarea name="comment" maxlength="2000"></textarea></label><div class="xp-preview" id="xp-preview"></div>${!bound ? `<p class="muted">${t("unboundHint")}</p>` : ""}<button class="primary" type="submit">${t("send")}</button></form>`,
+    `<div class="eyebrow">${esc(task.code)}</div><h2>${esc(task.title)}</h2><form id="result-form">${input("x", t("result") + ` / ${task.y}`, "number", task.accepted_x, `min="${task.accepted_x}" max="${task.y}" step="1" required`)}<label>${t("comment")}<textarea name="comment" maxlength="2000"></textarea></label><div class="xp-preview" id="xp-preview"></div><button class="primary" type="submit">${t("send")}</button></form>`,
   );
   const f = $("#result-form");
   const preview = () => {
@@ -359,11 +358,9 @@ function settings() {
     dialog(`<h2>${t("settings")}</h2><p>${t("choose")}</p>`);
     return;
   }
-  const bound = state.device?.status === "approved";
   const d = dialog(
-    `<h2>${t("settings")}</h2><div class="settings-grid">${languages()}<label>${t("sound")}<input id="sound" type="checkbox" ${localStorage.getItem("hunter.sound") !== "off" ? "checked" : ""}></label><label>${t("motion")}<input id="motion" type="checkbox" ${reduced() ? "checked" : ""}></label></div><h3>${t("device")}</h3><p>${t(bound ? "approved" : state.device?.status === "pending" ? "pendingDevice" : state.device?.status === "expired" ? "expired" : "unbound")}</p>${bound ? "" : state.device?.status === "pending" ? `<div class="pair-code">${esc(state.device.pairing_code)}</div><p>${t("pairHelp")}</p>` : `<p>${t("bindHelp")}</p><form id="bind-form">${input("label", t("deviceName"), "text", "", 'required maxlength="80"')}<button class="primary">${t("bind")}</button></form>`}<h3>${t("theme")}</h3><p>${t("solo")}</p><p class="muted">${t("oneTheme")}</p>`,
+    `<h2>${t("settings")}</h2><div class="settings-grid">${languages()}<label>${t("sound")}<input id="sound" type="checkbox" ${localStorage.getItem("hunter.sound") !== "off" ? "checked" : ""}></label><label>${t("motion")}<input id="motion" type="checkbox" ${reduced() ? "checked" : ""}></label></div><h3>${t("theme")}</h3><p>${t("solo")}</p><p class="muted">${t("oneTheme")}</p>`,
   );
-  $("select[name=language]", d).disabled = !bound;
   $("select[name=language]", d).onchange = async (e) => {
     try {
       await mutate("settings", {
@@ -384,38 +381,9 @@ function settings() {
     localStorage.setItem("hunter.motion", e.target.checked ? "on" : "off");
     document.body.classList.toggle("reduced", reduced());
   };
-  if ($("#bind-form"))
-    $("#bind-form").onsubmit = async (e) => {
-      e.preventDefault();
-      const b = $("button", e.target);
-      b.disabled = true;
-      try {
-        if (
-          !token(profileID) ||
-          ["revoked", "expired"].includes(state.device?.status)
-        )
-          makeToken(profileID);
-        await mutate("register_device", {
-          profile_id: profileID,
-          label: values(e.target).label,
-        });
-        d.close();
-        await refresh();
-        render();
-        settings();
-      } catch (err) {
-        toast(errorText(err), true);
-      } finally {
-        b.disabled = false;
-      }
-    };
 }
 async function claimReward() {
   armSound();
-  if (state.device?.status !== "approved") {
-    settings();
-    return;
-  }
   const event = state.events[0];
   if (!event) return;
   const b = $("#claim");
