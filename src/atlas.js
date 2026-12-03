@@ -1,0 +1,242 @@
+import { esc, icon } from "./ui.js";
+import { t, name, skillName, number, dictionaries, lang } from "./i18n.js";
+import { progress, rank, ranks, stage } from "./progression.js";
+
+export function milestones(level, cap) {
+  return [
+    [rank(level), level],
+    ...ranks.filter(([, n]) => n > level && n <= cap).slice(0, 3),
+  ];
+}
+export function branchTitle(skill, r) {
+  const key = "branch." + skill.id + "." + r;
+  return (
+    dictionaries[lang][key] ||
+    (skill.id === "math" ? t("rank." + r) : name(skill) + " · " + r)
+  );
+}
+export function atlas(state, selected, camera, action) {
+  const svg = document.querySelector("#atlas");
+  const world = svg.querySelector(".world");
+  const points = [];
+  const radius = Math.max(235, state.skills.length * 31);
+  const heroLevel = progress(
+    state.xp,
+    state.rules.hero_step,
+    state.rules.hero_max,
+  ).level;
+  const glyph = (key, size) =>
+    `<g transform="translate(${-size / 2} ${-size / 2}) scale(${size / 24})">${icon(key).replace("<svg ", '<svg width="24" height="24" ')}</g>`;
+  function node(x, y, label, content, attrs) {
+    return `<g class="atlas-node" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${esc(label)}" ${attrs}><title>${esc(label)}</title>${content}</g>`;
+  }
+  const ring = (r) =>
+    `<circle class="medal" r="${r}"/><circle class="rim" r="${r - 5}"/>`;
+  const label = (str, y) =>
+    `<text y="${y}" class="map-label">${esc(str)}</text>`;
+  let edges = "",
+    nodes = "";
+  const overview = [];
+  for (const [i, s] of state.skills.entries()) {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / state.skills.length;
+    const dx = Math.cos(a),
+      dy = Math.sin(a);
+    const x = radius * dx,
+      y = radius * dy;
+    overview.push({ x, y });
+    const p = progress(s.xp, state.rules.skill_step, state.rules.skill_max);
+    const color = /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : "#88cfff";
+    if (s.unlocked_at)
+      edges += `<path class="map-edge" stroke="${color}" d="M0 0 L${x} ${y}"/>`;
+    nodes += node(
+      x,
+      y,
+      skillName(s),
+      ring(35) +
+        glyph(s.icon, 29) +
+        label(name(s), 56) +
+        label(
+          s.unlocked_at
+            ? rank(p.level) + " · " + t("level") + " " + number(p.level)
+            : t("locked"),
+          76,
+        ),
+      `data-skill="${esc(s.id)}" style="--ink:${color}"`,
+    );
+    if (selected !== s.id || !s.unlocked_at) continue;
+    points.push({ x, y });
+    let prev = { x, y };
+    milestones(p.level, state.rules.skill_max).forEach(([r, n], j) => {
+      const depth = j + 1,
+        bend = (j % 2 ? -1 : 1) * 26;
+      const px = x + dx * depth * 175 - dy * bend,
+        py = y + dy * depth * 175 + dx * bend;
+      const opacity = [1, 0.82, 0.57, 0.36][j];
+      edges += `<path class="map-edge" stroke="${color}" opacity="${opacity}" d="M${prev.x} ${prev.y} L${px} ${py}" ${j ? 'stroke-dasharray="4 6"' : ""}/>`;
+      const text = branchTitle(s, r);
+      const caption = j
+        ? t("level") + " " + number(n)
+        : t("quests") +
+          " · " +
+          number(state.tasks.filter((task) => task.skill_id === s.id).length);
+      nodes += node(
+        px,
+        py,
+        text + " · " + caption,
+        ring(27) +
+          `<text class="map-rank" y="6">${r === "Monarch" ? "♛" : r}</text>` +
+          label(text, 47) +
+          label(caption, 66),
+        `data-step="${n}" data-current="${j === 0}" style="--ink:${color};opacity:${opacity}"`,
+      );
+      points.push({ x: px, y: py });
+      prev = { x: px, y: py };
+    });
+  }
+  const hero = node(
+    0,
+    0,
+    t("hero"),
+    `<circle r="74" class="hero-ring"/><svg class="hero-art-img" x="-41" y="-73" width="82" height="146" viewBox="0 0 82 146"><image href="assets/hunter-evolution.webp" x="${-stage(heroLevel) * 82}" width="246" height="146" preserveAspectRatio="none"/></svg>` +
+      label(state.profile.name, 97),
+    'data-open="hero"',
+  );
+  const satellites = [
+    ["collection", "star", -93],
+    ["history", "book", 93],
+  ]
+    .map(([key, symbol, x]) =>
+      node(
+        x,
+        35,
+        t(key),
+        ring(22) + glyph(symbol, 18) + label(t(key), 41),
+        `data-open="${key}"`,
+      ),
+    )
+    .join("");
+  world.innerHTML = edges + hero + satellites + nodes;
+  const box = () => svg.getBoundingClientRect();
+  const apply = () => {
+    const { width, height } = box();
+    svg.setAttribute(
+      "viewBox",
+      [
+        camera.x - width / 2 / camera.z,
+        camera.y - height / 2 / camera.z,
+        width / camera.z,
+        height / camera.z,
+      ].join(" "),
+    );
+  };
+  function fit(group) {
+    const xs = group.map((p) => p.x),
+      ys = group.map((p) => p.y);
+    const l = Math.min(...xs) - 85,
+      r = Math.max(...xs) + 85,
+      top = Math.min(...ys) - 55,
+      b = Math.max(...ys) + 95;
+    camera.x = (l + r) / 2;
+    camera.y = (top + b) / 2;
+    const { width, height } = box();
+    camera.z = Math.min(1.65, width / (r - l), height / (b - top));
+    apply();
+  }
+  if (camera.focus !== selected || !camera.z) {
+    camera.focus = selected;
+    fit(points.length ? points : [{ x: 0, y: 0 }, ...overview]);
+  } else apply();
+  function zoom(f, px, py) {
+    const b = box(),
+      x = px - b.left - b.width / 2,
+      y = py - b.top - b.height / 2;
+    const z = Math.min(4, Math.max(0.15, camera.z * f));
+    camera.x += x * (1 / camera.z - 1 / z);
+    camera.y += y * (1 / camera.z - 1 / z);
+    camera.z = z;
+    apply();
+  }
+  svg.onwheel = (e) => {
+    e.preventDefault();
+    zoom(
+      Math.exp(-Math.max(-150, Math.min(150, e.deltaY)) * 0.004),
+      e.clientX,
+      e.clientY,
+    );
+  };
+  const fingers = new Map();
+  let dragged = false,
+    start;
+  const metrics = () => {
+    const [a, b] = fingers.values();
+    return b
+      ? {
+          x: (a.x + b.x) / 2,
+          y: (a.y + b.y) / 2,
+          d: Math.hypot(a.x - b.x, a.y - b.y),
+        }
+      : { ...a, d: 0 };
+  };
+  svg.onpointerdown = (e) => {
+    if (e.button !== 0) return;
+    if (!fingers.size) {
+      dragged = false;
+      start = { x: e.clientX, y: e.clientY };
+    }
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size > 1) dragged = true;
+  };
+  svg.onpointermove = (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    const before = metrics();
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const after = metrics();
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4)
+      dragged = true;
+    if (!dragged) return;
+    svg.setPointerCapture(e.pointerId);
+    if (before.d && after.d) zoom(after.d / before.d, before.x, before.y);
+    camera.x -= (after.x - before.x) / camera.z;
+    camera.y -= (after.y - before.y) / camera.z;
+    apply();
+  };
+  svg.onpointercancel =
+    svg.onpointerup =
+    svg.onlostpointercapture =
+      (e) => fingers.delete(e.pointerId);
+  const activate = (el) => {
+    if (el) action(el.dataset);
+  };
+  svg.onclick = (e) => {
+    if (!dragged) activate(e.target.closest("[role=button]"));
+  };
+  svg.onkeydown = (e) => {
+    if (["Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      activate(e.target.closest("[role=button]"));
+    } else if (e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      camera.x += ({ ArrowLeft: -80, ArrowRight: 80 }[e.key] || 0) / camera.z;
+      camera.y += ({ ArrowUp: -80, ArrowDown: 80 }[e.key] || 0) / camera.z;
+      apply();
+    }
+  };
+  document.querySelectorAll("[data-camera]").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        const b = box();
+        if (btn.dataset.camera === "home") {
+          camera.focus = undefined;
+          action({ home: true });
+        } else
+          zoom(
+            btn.dataset.camera === "in" ? 1.3 : 1 / 1.3,
+            b.left + b.width / 2,
+            b.top + b.height / 2,
+          );
+      }),
+  );
+  const obs = new ResizeObserver(apply);
+  obs.observe(svg);
+  return () => obs.disconnect();
+}
