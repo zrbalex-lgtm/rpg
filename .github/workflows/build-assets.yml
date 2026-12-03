@@ -4,7 +4,7 @@ name: Build assets
 on:
   push:
     branches-ignore: [main]
-    paths: ["src/**", "build.mjs", "package.json", "package-lock.json"]
+    paths: ["src/**", "assets/style.css", "assets/fonts.css", "build.mjs", "package.json", "package-lock.json"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,9 +22,9 @@ jobs:
       - run: npm run build
       - name: Commit rebuilt bundles
         run: |
-          if git diff --quiet -- assets; then echo "assets up to date"; exit 0; fi
+          if git diff --quiet -- assets index.html admin/index.html; then echo "assets up to date"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"
-          git add assets
+          git add assets index.html admin/index.html
           git commit -m "Rebuild assets"
           git push
