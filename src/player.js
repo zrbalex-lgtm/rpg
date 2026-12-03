@@ -204,6 +204,17 @@ function render() {
   if ($("#claim")) $("#claim").onclick = claimReward;
 }
 function tasksHTML(tasks) {
+  // Fully accepted tasks collapse into one line; tap it to see the list.
+  const done = tasks.filter((x) => x.accepted_x >= x.y);
+  const active = tasks.filter((x) => x.accepted_x < x.y);
+  const doneHTML = done.length
+    ? `<details class="done-tasks"><summary><span class="done-mark">✓</span>${t("doneTasks")} (${number(done.length)})<span class="done-xp">${number(done.reduce((sum, x) => sum + x.accepted_xp, 0))} XP</span></summary><ul>${done.map((x) => `<li><span class="code">${esc(x.code)}</span><span class="done-title">${esc(x.title)}</span><small>${x.accepted_x}/${x.y} · ${number(x.accepted_xp)} XP</small></li>`).join("")}</ul></details>`
+    : "";
+  return (
+    (active.length || !done.length ? activeTasksHTML(active) : "") + doneHTML
+  );
+}
+function activeTasksHTML(tasks) {
   return (
     tasks
       .map(

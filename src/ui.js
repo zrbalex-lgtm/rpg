@@ -54,8 +54,23 @@ export function dialog(content) {
   d.innerHTML = `<div class="dialog-head"><span>${t("system")}</span><button class="icon-button" id="close-dialog" aria-label="${t("close")}">×</button></div>${content}`;
   d.showModal();
   $("#close-dialog").onclick = () => d.close();
+  // Close on backdrop clicks only when the press also started outside the box,
+  // so drag-selecting text inside a field never dismisses the dialog.
+  const outside = (e) => {
+    const r = d.getBoundingClientRect();
+    return (
+      e.target === d &&
+      (e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom)
+    );
+  };
+  let pressedOutside = false;
+  d.onpointerdown = (e) => (pressedOutside = outside(e));
   d.onclick = (e) => {
-    if (e.target === d) d.close();
+    if (pressedOutside && outside(e)) d.close();
+    pressedOutside = false;
   };
   return d;
 }

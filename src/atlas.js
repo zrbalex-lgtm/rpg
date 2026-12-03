@@ -8,6 +8,14 @@ export function milestones(level, cap) {
     ...ranks.filter(([, n]) => n > level && n <= cap).slice(0, 3),
   ];
 }
+// Tasks the player can still submit: not fully accepted and not waiting for review.
+export const openTasks = (state, skillId) =>
+  state.tasks.filter(
+    (task) =>
+      task.skill_id === skillId &&
+      task.accepted_x < task.y &&
+      task.latest?.status !== "pending",
+  ).length;
 export function branchTitle(skill, r) {
   const key = "branch." + skill.id + "." + r;
   return (
@@ -45,6 +53,7 @@ export function atlas(state, selected, camera, action) {
       y = radius * dy;
     overview.push({ x, y });
     const p = progress(s.xp, state.rules.skill_step, state.rules.skill_max);
+    const open = openTasks(state, s.id);
     const color = /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : "#88cfff";
     if (s.unlocked_at)
       edges += `<path class="map-edge" stroke="${color}" d="M0 0 L${x} ${y}"/>`;
@@ -60,7 +69,10 @@ export function atlas(state, selected, camera, action) {
             ? rank(p.level) + " · " + t("level") + " " + number(p.level)
             : t("locked"),
           76,
-        ),
+        )
+        (s.unlocked_at && open
+          ? `<g class="task-badge" transform="translate(27 -27)"><circle r="13"/><text y="5">${number(open)}</text></g>`
+          : ""),
       `data-skill="${esc(s.id)}" style="--ink:${color}"`,
     );
     if (selected !== s.id || !s.unlocked_at) continue;
@@ -76,9 +88,7 @@ export function atlas(state, selected, camera, action) {
       const text = branchTitle(s, r);
       const caption = j
         ? t("level") + " " + number(n)
-        : t("quests") +
-          " · " +
-          number(state.tasks.filter((task) => task.skill_id === s.id).length);
+        : t("quests") + " (" + number(open) + ")";
       nodes += node(
         px,
         py,
