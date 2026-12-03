@@ -104,6 +104,20 @@ export async function celebrate(event, major) {
   }
   await wait(900);
 }
+// The connection line draws itself (CSS), then the node and the hero light up.
+export async function awakenScene(skillId) {
+  const hero = $('[data-open="hero"]');
+  const node = $(`[data-skill="${skillId}"]`);
+  if (reduced()) {
+    if (hero) floatText(hero, t("awakened"), false);
+    return;
+  }
+  pulse(node, "node-award", 1500);
+  await wait(1000);
+  pulse(hero, "hero-award", 1800);
+  if (hero) floatText(hero, t("awakened"), false);
+  await wait(900);
+}
 export function rewardPresentation(e, skillLabel, titleLabel) {
   const p = e.payload;
   const major = p.new_rank !== p.old_rank || p.new_level > p.old_level;

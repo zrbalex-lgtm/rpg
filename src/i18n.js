@@ -23,6 +23,20 @@ const rows = {
   hero: ["Персонаж", "Charakter", "Character"],
   skills: ["Навыки", "Fähigkeiten", "Skills"],
   quests: ["Задания", "Aufgaben", "Assignments"],
+  dormant: ["Ждёт пробуждения", "Wartet auf Erwachen", "Awaiting awakening"],
+  awakenQuestion: [
+    "Начать развивать это умение?",
+    "Diese Fähigkeit jetzt entwickeln?",
+    "Start developing this skill?",
+  ],
+  awakenHint: [
+    "Умение соединится с героем, и его ветка откроется. Опыт за это не даётся — его приносят выполненные задания.",
+    "Die Fähigkeit verbindet sich mit deinem Charakter und ihr Pfad öffnet sich. Erfahrung gibt es dafür nicht – die bringen erledigte Aufgaben.",
+    "The skill connects to your hero and its path opens. It gives no XP – completed assignments do.",
+  ],
+  awakenButton: ["Пробудить", "Erwecken", "Awaken"],
+  later: ["Позже", "Später", "Later"],
+  awakened: ["Умение пробуждено", "Fähigkeit erweckt", "Skill awakened"],
   doneTasks: ["Выполнено", "Erledigt", "Completed"],
   collection: ["Коллекция", "Sammlung", "Collection"],
   history: ["История", "Verlauf", "History"],
@@ -484,6 +498,11 @@ const errors = {
     "Запись не найдена.",
     "Eintrag nicht gefunden.",
     "Record not found.",
+  ],
+  skill_not_awakened: [
+    "Сначала пробуди это умение: нажми на него на карте.",
+    "Erwecke zuerst diese Fähigkeit: Tippe sie auf der Karte an.",
+    "Awaken this skill first: tap it on the map.",
   ],
   invalid_title: [
     "Этот титул ещё не открыт.",

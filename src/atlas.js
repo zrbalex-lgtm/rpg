@@ -90,28 +90,37 @@ export function atlas(state, selected, camera, action) {
     const p = progress(s.xp, state.rules.skill_step, state.rules.skill_max);
     const open = openTasks(state, s.id);
     const color = /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : "#88cfff";
-    if (s.unlocked_at)
-      edges += `<path class="map-edge" stroke="${color}" d="M0 0 L${x} ${y}"/>`;
+    // sealed: condition not met; dormant: unlocked but not yet awakened; awake: connected to the hero.
+    const status = !s.unlocked_at ? "sealed" : s.awakened_at ? "awake" : "dormant";
+    if (status === "awake")
+      edges +=
+        camera.awakening === s.id
+          ? `<path class="map-edge edge-awaken" pathLength="1" stroke="${color}" d="M${x} ${y} L0 0"/>`
+          : `<path class="map-edge" stroke="${color}" d="M0 0 L${x} ${y}"/>`;
+    const content =
+      ring(35) +
+      glyph(s.icon, 29) +
+      label(name(s), 56) +
+      label(
+        status === "awake"
+          ? rank(p.level) + " · " + t("level") + " " + number(p.level)
+          : t(status === "dormant" ? "dormant" : "locked"),
+        74,
+        true,
+      ) +
+      (status !== "sealed" && open
+        ? `<g class="task-badge" transform="translate(27 -27)"><circle r="13"/><text y="5">${number(open)}</text></g>`
+        : "");
     nodes += node(
       x,
       y,
       skillName(s),
-      ring(35) +
-        glyph(s.icon, 29) +
-        label(name(s), 56) +
-        label(
-          s.unlocked_at
-            ? rank(p.level) + " · " + t("level") + " " + number(p.level)
-            : t("locked"),
-          74,
-          true,
-        ) +
-        (s.unlocked_at && open
-          ? `<g class="task-badge" transform="translate(27 -27)"><circle r="13"/><text y="5">${number(open)}</text></g>`
-          : ""),
-      `data-skill="${esc(s.id)}" style="--ink:${color}"`,
+      status === "dormant"
+        ? `<g class="bob" style="animation-delay:${(-i * 0.7).toFixed(1)}s">${content}</g>`
+        : content,
+      `data-skill="${esc(s.id)}" data-state="${status}" style="--ink:${color}"`,
     );
-    if (selected !== s.id || !s.unlocked_at) continue;
+    if (selected !== s.id || status !== "awake") continue;
     points.push({ x, y });
     let prev = { x, y };
     milestones(p.level, state.rules.skill_max).forEach(([r, n], j) => {

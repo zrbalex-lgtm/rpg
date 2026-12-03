@@ -27,7 +27,8 @@ const state = {
   rules: { hero_step: 150, hero_max: 100, skill_step: 100, skill_max: 100 },
   profile: { name: "Test" },
   skills: [
-    { id: "math", icon: "number", color: "#88cfff", xp: 40, unlocked_at: "x" },
+    { id: "math", icon: "number", color: "#88cfff", xp: 40, unlocked_at: "x", awakened_at: "x" },
+    { id: "english", icon: "compass", color: "#88ffcc", xp: 0, unlocked_at: "x", awakened_at: null },
     { id: "german", icon: "rune", color: "#aa88ff", xp: 0, unlocked_at: null },
   ],
   tasks: [
@@ -43,4 +44,13 @@ test("atlas renders overview and an expanded skill without throwing", () => {
     assert.match(world.innerHTML, /task-badge/);
     if (selected) assert.match(world.innerHTML, /Задания \(1\)/);
   }
+});
+test("only awakened skills connect to the hero; unlocked ones float dormant", () => {
+  const world = stubDOM();
+  atlas(state, null, {}, () => {});
+  assert.match(world.innerHTML, /data-skill="math" data-state="awake"/);
+  assert.match(world.innerHTML, /data-skill="english" data-state="dormant"/);
+  assert.match(world.innerHTML, /data-skill="german" data-state="sealed"/);
+  // One hero edge for the single awake skill.
+  assert.equal((world.innerHTML.match(/<path class="map-edge" stroke="[^"]+" d="M0 0 L/g) || []).length, 1);
 });
