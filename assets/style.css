@@ -1829,7 +1829,7 @@ body:has(.atlas-shell) .topbar {flex:none}
 .atlas-node svg{color:var(--ink)}
 .atlas-node:focus-visible .medal,.atlas-node:hover .medal{fill:#293958;stroke:white;stroke-width:3}
 .atlas-node:focus-visible .hero-ring{stroke:white}
-.map-label,.map-rank{font:600 15px system-ui,sans-serif;text-anchor:middle;fill:#eaf3ff;paint-order:stroke;stroke:#090f20;stroke-width:3px;stroke-linejoin:round}
+.map-label,.map-rank{font:500 14px var(--font);letter-spacing:-.01em;text-anchor:middle;fill:#eaf3ff;paint-order:stroke;stroke:#090f20;stroke-width:2.5px;stroke-linejoin:round}
 .map-rank{font-size:18px;fill:var(--ink)}
 .map-edge{fill:none;stroke-width:2.2}
 .hero-ring{fill:none;stroke:#9dbbd9;stroke-width:1.5;stroke-dasharray:3 3 54 3;filter:drop-shadow(0 0 12px #739ffa66)}
@@ -1842,7 +1842,7 @@ body:has(.atlas-shell) .topbar {flex:none}
 
 /* Available-task badge on skill nodes. */
 .task-badge circle{fill:var(--ink);stroke:#090f20;stroke-width:2.5}
-.task-badge text{font:700 14px system-ui,sans-serif;text-anchor:middle;fill:#081022}
+.task-badge text{font:600 13px var(--font);text-anchor:middle;fill:#081022}
 /* Completed tasks collapse into a single expandable line. */
 .done-tasks{border:1px solid #29344c;border-radius:10px;background:#0f1626;font-size:13px}
 .done-tasks summary{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;list-style:none;color:#b8c6de;min-height:44px;box-sizing:border-box}
@@ -1855,3 +1855,9 @@ body:has(.atlas-shell) .topbar {flex:none}
 .done-tasks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid #ffffff0d}
 .done-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dce6f7}
 .done-tasks small{color:#8fa1c2;white-space:nowrap}
+
+/* Calmer typography: lighter headings, tighter tracking, no faux-bold weights. */
+body{font-size:14.5px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,strong,b{font-weight:600;letter-spacing:-.015em}
+h1{letter-spacing:-.025em}
+.map-label.sub{font-size:12px;font-weight:400;fill:#a9b8d4}
