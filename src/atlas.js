@@ -85,7 +85,7 @@ export function atlas(state, selected, camera, action) {
       const px = x + dx * depth * 175 - dy * bend,
         py = y + dy * depth * 175 + dx * bend;
       const opacity = [1, 0.82, 0.57, 0.36][j];
-      edges += `<path class="map-edge" stroke="${color}" opacity="${opacity}" d="M${prev.x} ${prev.y} L${px} ${py}" ${j ? 'stroke-dasharray="4 6"' : ""}/>`;
+      edges += `<path class="map-edge branch" stroke="${color}" opacity="${opacity}" style="--delay:${(0.2 + j * 0.12).toFixed(2)}s" d="M${prev.x} ${prev.y} L${px} ${py}" ${j ? 'stroke-dasharray="4 6"' : ""}/>`;
       const text = branchTitle(s, r);
       const caption = j
         ? t("level") + " " + number(n)
@@ -98,7 +98,7 @@ export function atlas(state, selected, camera, action) {
           `<text class="map-rank" y="6">${r === "Monarch" ? "♛" : r}</text>` +
           label(text, 47) +
           label(caption, 64, true),
-        `data-step="${n}" data-current="${j === 0}" style="--ink:${color};opacity:${opacity}"`,
+        `data-step="${n}" data-current="${j === 0}" style="--ink:${color};opacity:${opacity};--delay:${(0.25 + j * 0.12).toFixed(2)}s"`,
       );
       points.push({ x: px, y: py });
       prev = { x: px, y: py };
@@ -171,24 +171,62 @@ export function atlas(state, selected, camera, action) {
       ].join(" "),
     );
   };
-  function fit(group) {
+  // Camera frame that fits a group of points into the viewport.
+  function frame(group) {
     const xs = group.map((p) => p.x),
       ys = group.map((p) => p.y);
     const l = Math.min(...xs) - 85,
       r = Math.max(...xs) + 85,
       top = Math.min(...ys) - 55,
       b = Math.max(...ys) + 95;
-    camera.x = (l + r) / 2;
-    camera.y = (top + b) / 2;
     const { width, height } = box();
-    camera.z = Math.min(1.65, width / (r - l), height / (b - top));
+    return {
+      x: (l + r) / 2,
+      y: (top + b) / 2,
+      z: Math.min(1.65, width / (r - l), height / (b - top)),
+    };
+  }
+  // Smooth camera flight; state lives on `camera` so a re-render mid-flight continues it.
+  let raf = 0;
+  const stopFlight = () => {
+    cancelAnimationFrame(raf);
+    camera.flight = null;
+  };
+  function step(now) {
+    const f = camera.flight;
+    if (!f) return;
+    const k = Math.min(1, (now - f.start) / f.duration);
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.x = f.from.x + (f.to.x - f.from.x) * e;
+    camera.y = f.from.y + (f.to.y - f.from.y) * e;
+    // Interpolate zoom logarithmically so zooming feels uniform.
+    camera.z = Math.exp(Math.log(f.from.z) + (Math.log(f.to.z) - Math.log(f.from.z)) * e);
     apply();
+    if (k < 1) raf = requestAnimationFrame(step);
+    else camera.flight = null;
   }
   if (camera.focus !== selected || !camera.z) {
+    const target = frame(points.length ? points : [{ x: 0, y: 0 }, ...overview]);
+    const animate = camera.z && !document.body.classList.contains("reduced");
     camera.focus = selected;
-    fit(points.length ? points : [{ x: 0, y: 0 }, ...overview]);
-  } else apply();
+    if (animate) {
+      const dist = Math.hypot(target.x - camera.x, target.y - camera.y) * target.z;
+      camera.flight = {
+        from: { x: camera.x, y: camera.y, z: camera.z },
+        to: target,
+        start: performance.now(),
+        duration: Math.min(1100, 550 + dist * 0.6),
+      };
+      if (selected) world.classList.add("entering");
+      raf = requestAnimationFrame(step);
+    } else {
+      Object.assign(camera, target);
+      apply();
+    }
+  } else if (camera.flight) raf = requestAnimationFrame(step);
+  else apply();
   function zoom(f, px, py) {
+    stopFlight();
     const b = box(),
       x = px - b.left - b.width / 2,
       y = py - b.top - b.height / 2;
@@ -200,6 +238,7 @@ export function atlas(state, selected, camera, action) {
   }
   svg.onwheel = (e) => {
     e.preventDefault();
+    stopFlight();
     zoom(
       Math.exp(-Math.max(-150, Math.min(150, e.deltaY)) * 0.004),
       e.clientX,
@@ -221,6 +260,7 @@ export function atlas(state, selected, camera, action) {
   };
   svg.onpointerdown = (e) => {
     if (e.button !== 0) return;
+    stopFlight();
     if (!fingers.size) {
       dragged = false;
       start = { x: e.clientX, y: e.clientY };
@@ -258,6 +298,7 @@ export function atlas(state, selected, camera, action) {
       activate(e.target.closest("[role=button]"));
     } else if (e.key.startsWith("Arrow")) {
       e.preventDefault();
+      stopFlight();
       camera.x += ({ ArrowLeft: -80, ArrowRight: 80 }[e.key] || 0) / camera.z;
       camera.y += ({ ArrowUp: -80, ArrowDown: 80 }[e.key] || 0) / camera.z;
       apply();
@@ -280,5 +321,8 @@ export function atlas(state, selected, camera, action) {
   );
   const obs = new ResizeObserver(apply);
   obs.observe(svg);
-  return () => obs.disconnect();
+  return () => {
+    cancelAnimationFrame(raf);
+    obs.disconnect();
+  };
 }

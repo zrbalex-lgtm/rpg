@@ -1861,3 +1861,7 @@ body{font-size:14.5px;-webkit-font-smoothing:antialiased}
 h1,h2,h3,strong,b{font-weight:600;letter-spacing:-.015em}
 h1{letter-spacing:-.025em}
 .map-label.sub{font-size:12px;font-weight:400;fill:#a9b8d4}
+/* Branch steps fade in one after another while the camera flies to a skill. */
+.world.entering [data-step],.world.entering .branch{animation:step-in .45s ease-out var(--delay,0s) both}
+@keyframes step-in{from{opacity:0}}
+body.reduced .world.entering [data-step],.world.entering .branch{animation:none}
