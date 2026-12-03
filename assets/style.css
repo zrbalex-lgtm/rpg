@@ -1832,7 +1832,7 @@ body:has(.atlas-shell) .topbar {flex:none}
 .map-label,.map-rank{font:600 15px system-ui,sans-serif;text-anchor:middle;fill:#eaf3ff;paint-order:stroke;stroke:#090f20;stroke-width:3px;stroke-linejoin:round}
 .map-rank{font-size:18px;fill:var(--ink)}
 .map-edge{fill:none;stroke-width:2.2}
-.hero-ring{fill:#101a30;stroke:#9dbbd9;stroke-width:1.5;stroke-dasharray:3 3 54 3;filter:drop-shadow(0 0 12px #739ffa66)}
+.hero-ring{fill:none;stroke:#9dbbd9;stroke-width:1.5;stroke-dasharray:3 3 54 3;filter:drop-shadow(0 0 12px #739ffa66)}
 .atlas-hud,.map-tools,.atlas-claim{position:absolute;z-index:1}
 .atlas-hud{pointer-events:none;left:16px;top:14px;padding:8px 14px;background:#0a1123e8;border-left:2px solid #8eaadc}
 .atlas-hud small{display:block;color:#b5c6df}.atlas-hud b{margin-left:5px;color:#b8aeff}
