@@ -1,3 +1,4 @@
+import { lore } from "./solo-lore.js";
 // Theme-local content. Progress and IDs live outside this module.
 export const translations = {};
 const rankNames = {
@@ -90,6 +91,7 @@ for (const [skill, locales] of Object.entries(paths)) {
     translations["branch." + skill + "." + rank] = names.map((list) => list[i]);
   });
 }
+Object.assign(translations, lore);
 Object.assign(translations, {
   mapHome: ["К герою", "Zum Charakter", "Center on hero"],
   zoomIn: ["Приблизить", "Vergrössern", "Zoom in"],
