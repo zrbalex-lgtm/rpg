@@ -1925,3 +1925,26 @@ h3{font-size:15.5px}
 body.reduced .hero-spin,body.reduced .hero-spin-rev,body.reduced .hero-orbit,body.reduced .hero-aura,body.reduced .hero-bolts{animation:none}
 .lore{font-size:13px;line-height:1.55;color:#c3cfe6;font-style:italic;margin:10px 0 14px;padding-left:12px;border-left:2px solid var(--color,#7f9cff)}
 .lore-next{font-size:12px;color:#9fb0cf}
+/* Parallax starfield: three star planes plus drifting nebulae; positions/sizes come from atlas.js. */
+.atlas-shell{
+  background-color:#080d1e;
+  background-image:
+    radial-gradient(1.8px 1.8px at 22% 31%,#d6e6ff 90%,transparent),
+    radial-gradient(1.4px 1.4px at 71% 78%,#c9c2ff 90%,transparent),
+    radial-gradient(1.3px 1.3px at 13% 24%,#aec8dcbb 90%,transparent),
+    radial-gradient(1.1px 1.1px at 64% 61%,#a6adcf99 90%,transparent),
+    radial-gradient(1px 1px at 37% 52%,#8fa3c477 90%,transparent),
+    radial-gradient(1px 1px at 81% 17%,#8fa3c466 90%,transparent),
+    radial-gradient(ellipse at calc(48% + var(--neb-x,0px)) calc(46% + var(--neb-y,0px)),#39537b50,transparent 46%),
+    radial-gradient(ellipse at calc(78% + var(--neb-x,0px)) calc(82% + var(--neb-y,0px)),#43365f55,transparent 42%);
+  background-size:
+    var(--star-s2,233px 211px),var(--star-s2,233px 211px),
+    var(--star-s1,151px 137px),var(--star-s1,151px 137px),
+    var(--star-s0,97px 89px),var(--star-s0,97px 89px),
+    auto,auto;
+  background-position:
+    var(--star-p2,0 0),var(--star-p2,0 0),
+    var(--star-p1,0 0),var(--star-p1,0 0),
+    var(--star-p0,0 0),var(--star-p0,0 0),
+    0 0,0 0;
+}

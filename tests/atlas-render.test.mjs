@@ -10,6 +10,7 @@ function stubDOM() {
     querySelector: () => world,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
     setAttribute() {},
+    parentElement: { style: { setProperty() {} } },
   };
   globalThis.document = {
     querySelector: () => svg,
