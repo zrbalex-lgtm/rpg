@@ -3,6 +3,7 @@ import {
   armSound,
   playSound,
   celebrate,
+  awakenScene,
   rewardPresentation,
 } from "./events.js";
 import { atlas, branchTitle, skillLore } from "./atlas.js";
@@ -169,6 +170,10 @@ function render() {
         skillPanel(skill.id);
         return;
       }
+      if (!skill.awakened_at) {
+        awakenDialog(skill);
+        return;
+      }
       if (selected === skill.id) {
         skillPanel(skill.id);
         return;
@@ -204,6 +209,35 @@ function render() {
       dialog(`<h2>${t("history")}</h2>${historyHTML()}`);
   });
   if ($("#claim")) $("#claim").onclick = claimReward;
+}
+// First step of every skill: the player chooses to awaken it, then it connects to the hero.
+function awakenDialog(s) {
+  const d = dialog(
+    `<section class="skill-detail awaken" style="--color:${esc(s.color)}"><div class="skill-detail-heading">${icon(s.icon)}<div class="eyebrow">${esc(name(s))}</div><h2>${esc(skillName(s))}</h2></div></section>${loreHTML(skillLore(s), s.color)}<h3>${t("awakenQuestion")}</h3><p class="muted">${t("awakenHint")}</p><div class="button-row"><button class="primary" id="awaken">${t("awakenButton")}</button><button id="later">${t("later")}</button></div>`,
+  );
+  $("#later", d).onclick = () => d.close();
+  $("#awaken", d).onclick = async () => {
+    armSound();
+    const b = $("#awaken", d);
+    b.disabled = true;
+    celebrating = true;
+    try {
+      await mutate("awaken_skill", { profile_id: profileID, skill_id: s.id });
+      d.close();
+      state = await api("state", { profile_id: profileID });
+      selected = null;
+      camera.awakening = s.id;
+      render();
+      playSound(false);
+      await awakenScene(s.id);
+    } catch (err) {
+      toast(errorText(err), true);
+      b.disabled = false;
+    } finally {
+      camera.awakening = null;
+      celebrating = false;
+    }
+  };
 }
 function loreHTML(text, color) {
   return text && !text.startsWith("lore.")
