@@ -95,7 +95,7 @@ export function atlas(state, selected, camera, action) {
     if (status === "awake")
       edges +=
         camera.awakening === s.id
-          ? `<path class="map-edge edge-awaken" pathLength="1" stroke="${color}" d="M${x} ${y} L0 0"/>`
+          ? `<path class="map-edge edge-pending" data-edge="${esc(s.id)}" stroke="${color}" d="M0 0 L${x} ${y}"/>`
           : `<path class="map-edge" stroke="${color}" d="M0 0 L${x} ${y}"/>`;
     const content =
       ring(35) +
