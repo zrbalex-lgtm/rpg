@@ -167,6 +167,7 @@ const rows = {
     "Rewards are waiting",
   ],
   skip: ["Продолжить / пропустить", "Weiter / überspringen", "Continue / skip"],
+  acceptReward: ["Принять", "Annehmen", "Accept"],
   xpAward: ["Опыт получен", "Erfahrung erhalten", "Experience gained"],
   heroLevel: [
     "Новый уровень героя",

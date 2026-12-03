@@ -144,15 +144,16 @@ export function atlas(state, selected, camera, action) {
     'data-open="hero"',
   );
   const satellites = [
-    ["collection", "star", -93],
-    ["history", "book", 93],
+    ["collection", "star", -88],
+    ["history", "book", 88],
   ]
     .map(([key, symbol, x]) =>
       node(
         x,
-        35,
+        38,
         t(key),
-        ring(22) + glyph(symbol, 18) + label(t(key), 41),
+        // Satellites are 1.5x smaller than before (ring 22 -> 15, glyph 18 -> 12).
+        ring(15) + glyph(symbol, 12) + label(t(key), 31, true),
         `data-open="${key}"`,
       ),
     )

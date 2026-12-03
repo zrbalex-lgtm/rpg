@@ -2,7 +2,7 @@ import {
   reduced,
   armSound,
   playSound,
-  energyToHero,
+  celebrate,
   rewardPresentation,
 } from "./events.js";
 import { atlas, branchTitle } from "./atlas.js";
@@ -40,8 +40,10 @@ let state = null,
   generation = 0,
   polling = false;
 const app = $("#app");
+// While a reward plays out the map must not be rebuilt under the animation.
+let celebrating = false;
 $("#dialog").addEventListener("close", () => {
-  if (state) render();
+  if (state && !celebrating) render();
 });
 setLanguage(
   localStorage.getItem("hunter.language") || navigator.language.slice(0, 2),
@@ -388,13 +390,14 @@ async function claimReward() {
   if (!event) return;
   const b = $("#claim");
   if (b) b.disabled = true;
+  // Any open dialog closes before the reward flow starts.
+  if ($("#dialog").open) $("#dialog").close();
   try {
     const e = await mutate("claim_event", {
       profile_id: profileID,
       event_id: event.id,
     });
     const p = e.payload;
-    await energyToHero(e);
     const scene = rewardPresentation(
       e,
       skillName(
@@ -402,24 +405,35 @@ async function claimReward() {
       ),
       p.title ? titleName(p.title) : "",
     );
-    playSound(scene.major);
+    // 1) The reward card; 2) after "accept" it closes; 3) the map animation plays.
     const d = dialog(scene.html);
     $("#close-dialog").hidden = true;
     $("#ack").focus();
-    d.oncancel = (e) => e.preventDefault();
+    d.oncancel = (ev) => ev.preventDefault();
     d.onclick = null;
     $("#ack").onclick = async () => {
       const ack = $("#ack");
       ack.disabled = true;
+      armSound();
+      celebrating = true;
       try {
         await mutate("ack_event", { profile_id: profileID, event_id: e.id });
-        d.close();
         d.oncancel = null;
-        await refresh();
+        d.close();
+        const flying = selected !== null;
+        selected = null;
+        const data = await api("state", { profile_id: profileID });
+        state = data;
         render();
+        // Let the camera return to the hero before the energy flies.
+        if (flying && !reduced()) await new Promise((r) => setTimeout(r, 950));
+        playSound(scene.major);
+        await celebrate(e, scene.major);
       } catch (err) {
         toast(errorText(err), true);
         ack.disabled = false;
+      } finally {
+        celebrating = false;
       }
     };
   } catch (e) {

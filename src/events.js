@@ -42,45 +42,67 @@ export function playSound(major) {
     );
   } catch {}
 }
-export async function energyToHero(event) {
-  if (reduced()) return;
-  const node = $(`[data-skill="${event.payload.skill}"]`),
-    hero = $(".hero-art-img");
-  if (!node || !hero) return;
-  node.classList.add("node-award");
-  setTimeout(() => node.classList.remove("node-award"), 1700);
-  const a = node.getBoundingClientRect(),
-    b = hero.getBoundingClientRect();
-  const dot = document.createElement("i");
-  dot.className = "energy-travel";
-  document.body.append(dot);
-  try {
-    await dot.animate(
-      [
-        {
-          left: a.x + a.width / 2 + "px",
-          top: a.y + a.height / 2 + "px",
-          opacity: 1,
-          transform: "scale(.5)",
-        },
-        {
-          left: b.x + b.width / 2 + "px",
-          top: b.y + b.height * 0.5 + "px",
-          opacity: 1,
-          transform: "scale(2)",
-        },
-        {
-          left: b.x + b.width / 2 + "px",
-          top: b.y + b.height * 0.5 + "px",
-          opacity: 0,
-          transform: "scale(5)",
-        },
-      ],
-      { duration: 650, easing: "ease-in" },
-    ).finished;
-  } finally {
-    dot.remove();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function pulse(el, cls, ms) {
+  if (!el) return;
+  const list = cls.split(" ");
+  el.classList.remove(...list);
+  // Restart the CSS animation even if the class was just removed.
+  void el.getBoundingClientRect();
+  el.classList.add(...list);
+  setTimeout(() => el.classList.remove(...list), ms);
+}
+function floatText(target, text, major, dy = 0.3) {
+  const r = target.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "float-award" + (major ? " major" : "");
+  el.textContent = text;
+  el.style.left = r.x + r.width / 2 + "px";
+  el.style.top = r.y + r.height * dy + "px";
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2200);
+}
+// Energy travels from the skill node into the hero, then the hero reacts.
+export async function celebrate(event, major) {
+  const p = event.payload || {};
+  const hero = $('[data-open="hero"]');
+  const node = p.skill ? $(`[data-skill="${p.skill}"]`) : null;
+  const label =
+    p.delta !== undefined
+      ? `${p.delta >= 0 ? "+" : ""}${number(p.delta)} XP`
+      : t("unlocked");
+  if (reduced() || !hero) {
+    if (hero) floatText(hero, label, false);
+    return;
   }
+  if (node) {
+    pulse(node, "node-award", 1500);
+    await wait(250);
+    const a = node.getBoundingClientRect(),
+      b = hero.getBoundingClientRect();
+    const dot = document.createElement("i");
+    dot.className = "energy-travel";
+    document.body.append(dot);
+    try {
+      await dot.animate(
+        [
+          { left: a.x + a.width / 2 + "px", top: a.y + a.height / 2 + "px", opacity: 1, transform: "scale(.6)" },
+          { left: b.x + b.width / 2 + "px", top: b.y + b.height / 2 + "px", opacity: 1, transform: "scale(2)" },
+          { left: b.x + b.width / 2 + "px", top: b.y + b.height / 2 + "px", opacity: 0, transform: "scale(5)" },
+        ],
+        { duration: 800, easing: "cubic-bezier(.5,0,.75,0)" },
+      ).finished;
+    } finally {
+      dot.remove();
+    }
+  }
+  pulse(hero, major ? "hero-award major" : "hero-award", 1800);
+  floatText(hero, label, false);
+  if (p.new_level > p.old_level) {
+    await wait(700);
+    floatText(hero, `${t("level")} ${number(p.new_level)}`, true, 0.62);
+  }
+  await wait(900);
 }
 export function rewardPresentation(e, skillLabel, titleLabel) {
   const p = e.payload;
@@ -103,6 +125,6 @@ export function rewardPresentation(e, skillLabel, titleLabel) {
                   : t("xpAward");
   return {
     major,
-    html: `<div class="reward-scene ${major ? "major" : ""}"><div class="reward-rings"></div>${major ? `<div class="reward-character stage-${stage(p.new_level || 1)}" role="img" aria-label="${esc(t("rank." + p.new_rank))}"></div>` : `<div class="reward-glyph">${icon(e.kind === "title_unlocked" ? "star" : e.kind === "skill_unlocked" ? "rune" : "spark")}</div>`}<div class="eyebrow">${t("system")}</div><h2>${title}</h2><strong>${p.delta !== undefined ? `${p.delta >= 0 ? "+" : ""}${number(p.delta)} XP` : p.title ? esc(titleLabel) : esc(skillLabel)}</strong>${p.new_level ? `<p>${t("level")} ${p.old_level} → ${p.new_level} · ${t("rank")} ${p.new_rank}</p>` : ""}${p.new_skill_level > p.old_skill_level ? `<p>${t("skillUp")}: ${p.new_skill_level}</p>` : ""}<button class="primary" id="ack">${t("skip")}</button></div>`,
+    html: `<div class="reward-scene ${major ? "major" : ""}"><div class="reward-rings"></div>${major ? `<div class="reward-character stage-${stage(p.new_level || 1)}" role="img" aria-label="${esc(t("rank." + p.new_rank))}"></div>` : `<div class="reward-glyph">${icon(e.kind === "title_unlocked" ? "star" : e.kind === "skill_unlocked" ? "rune" : "spark")}</div>`}<div class="eyebrow">${t("system")}</div><h2>${title}</h2><strong>${p.delta !== undefined ? `${p.delta >= 0 ? "+" : ""}${number(p.delta)} XP` : p.title ? esc(titleLabel) : esc(skillLabel)}</strong>${p.new_level ? `<p>${t("level")} ${p.old_level} → ${p.new_level} · ${t("rank")} ${p.new_rank}</p>` : ""}${p.new_skill_level > p.old_skill_level ? `<p>${t("skillUp")}: ${p.new_skill_level}</p>` : ""}<button class="primary" id="ack">${t("acceptReward")}</button></div>`,
   };
 }

@@ -1783,8 +1783,50 @@ hr {
     0 0 15px 4px #9f9fff,
     0 0 45px 12px #788cff66;
 }
-.node-award {
-  animation: node-flash 1.5s ease-out !important;
+/* SVG map nodes: flash the medal, never transform the node itself. */
+.atlas-node.node-award .medal {
+  animation: medal-flash 1.5s ease-out;
+}
+@keyframes medal-flash {
+  25% {
+    stroke-width: 7;
+    fill: #2a3d63;
+    filter: drop-shadow(0 0 16px var(--ink));
+  }
+}
+.atlas-node.hero-award .hero-ring {
+  animation: hero-pulse 1.6s ease-out;
+}
+.atlas-node.hero-award.major .hero-ring {
+  animation: hero-pulse 1.6s ease-out 2;
+}
+@keyframes hero-pulse {
+  30% {
+    stroke: #fff;
+    stroke-width: 6;
+    filter: drop-shadow(0 0 26px #8fb8ff) drop-shadow(0 0 10px #c2a8ff);
+  }
+}
+.float-award {
+  position: fixed;
+  z-index: 500;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  font-weight: 600;
+  font-size: 20px;
+  color: #dff1ff;
+  text-shadow: 0 0 12px #5aa2ff, 0 2px 4px #000;
+  animation: float-up 2.1s ease-out forwards;
+}
+.float-award.major {
+  font-size: 26px;
+  color: #e6dbff;
+  text-shadow: 0 0 16px #a07bff, 0 2px 4px #000;
+}
+@keyframes float-up {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -70px) scale(1); }
 }
 .reward-character {
   width: 120px;
@@ -1829,7 +1871,7 @@ body:has(.atlas-shell) .topbar {flex:none}
 .atlas-node svg{color:var(--ink)}
 .atlas-node:focus-visible .medal,.atlas-node:hover .medal{fill:#293958;stroke:white;stroke-width:3}
 .atlas-node:focus-visible .hero-ring{stroke:white}
-.map-label,.map-rank{font:500 14px var(--font);letter-spacing:-.01em;text-anchor:middle;fill:#eaf3ff;paint-order:stroke;stroke:#090f20;stroke-width:2.5px;stroke-linejoin:round}
+.map-label,.map-rank{font:500 13px var(--font);letter-spacing:-.01em;text-anchor:middle;fill:#eaf3ff;paint-order:stroke;stroke:#090f20;stroke-width:2.5px;stroke-linejoin:round}
 .map-rank{font-size:18px;fill:var(--ink)}
 .map-edge{fill:none;stroke-width:2.2}
 .hero-ring{fill:none;stroke:#9dbbd9;stroke-width:1.5;stroke-dasharray:3 3 54 3;filter:drop-shadow(0 0 12px #739ffa66)}
@@ -1857,11 +1899,16 @@ body:has(.atlas-shell) .topbar {flex:none}
 .done-tasks small{color:#8fa1c2;white-space:nowrap}
 
 /* Calmer typography: lighter headings, tighter tracking, no faux-bold weights. */
-body{font-size:14.5px;-webkit-font-smoothing:antialiased}
+body{font-size:13.5px;-webkit-font-smoothing:antialiased}
 h1,h2,h3,strong,b{font-weight:600;letter-spacing:-.015em}
 h1{letter-spacing:-.025em}
-.map-label.sub{font-size:12px;font-weight:400;fill:#a9b8d4}
+.map-label.sub{font-size:11px;font-weight:400;fill:#a9b8d4}
 /* Branch steps fade in one after another while the camera flies to a skill. */
 .world.entering [data-step],.world.entering .branch{animation:step-in .45s ease-out var(--delay,0s) both}
 @keyframes step-in{from{opacity:0}}
 body.reduced .world.entering [data-step],.world.entering .branch{animation:none}
+/* Slightly smaller type scale. */
+h2{font-size:20px}
+h3{font-size:15.5px}
+.skill-detail h2{font-size:24px}
+.task-card h3{font-size:16px}
