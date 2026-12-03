@@ -69,7 +69,7 @@ export function atlas(state, selected, camera, action) {
             ? rank(p.level) + " · " + t("level") + " " + number(p.level)
             : t("locked"),
           76,
-        )
+        ) +
         (s.unlocked_at && open
           ? `<g class="task-badge" transform="translate(27 -27)"><circle r="13"/><text y="5">${number(open)}</text></g>`
           : ""),
