@@ -137,7 +137,7 @@ function queueView() {
     q
       .map((s) => {
         const task = data.tasks.find((t) => t.id === s.task_id);
-        return `<article class="panel review-card"><div class="row"><strong>${esc(profileName(task.profile_id))} · ${esc(name(skill(task.skill_id)))}</strong><span class="status pending">${t("pending")}</span></div><h2>${esc(task.code)} · ${esc(task.title)}</h2><div class="review-score">${s.x}/${task.y}<span>→ ${xp(s.x, task.y, task.max_xp)} XP <small>(+${Math.max(0, xp(s.x, task.y, task.max_xp) - task.accepted_xp)})</small></span></div><p>${t("acceptedResult")}: ${task.accepted_x}/${task.y} · ${task.accepted_xp} XP</p>${s.comment ? `<blockquote>${esc(s.comment)}</blockquote>` : ""}<p class="muted">${date(s.created_at)} · ${t(s.device_id ? "approved" : "unbound")}</p><button class="primary" data-review="${s.id}">${t("view")} →</button></article>`;
+        return `<article class="panel review-card"><div class="row"><strong>${esc(profileName(task.profile_id))} · ${esc(name(skill(task.skill_id)))}</strong><span class="status pending">${t("pending")}</span></div><h2>${esc(task.code)} · ${esc(task.title)}</h2><div class="review-score">${s.x}/${task.y}<span>→ ${xp(s.x, task.y, task.max_xp)} XP <small>(+${Math.max(0, xp(s.x, task.y, task.max_xp) - task.accepted_xp)})</small></span></div><p>${t("acceptedResult")}: ${task.accepted_x}/${task.y} · ${task.accepted_xp} XP</p>${s.comment ? `<blockquote>${esc(s.comment)}</blockquote>` : ""}<p class="muted">${date(s.created_at)}</p><button class="primary" data-review="${s.id}">${t("view")} →</button></article>`;
       })
       .join("") || `<div class="empty">${t("noQueue")}</div>`
   }</div>`;
@@ -256,15 +256,7 @@ function profilesView() {
             p.theme_mode,
           )}<button class="primary" type="submit">${t("save")}</button><button type="button" id="archive-profile">${t("archive")}</button></form><div class="link-box"><a href="../?profile=${p.id}" target="_blank" rel="noopener">${t("personalLink")} ↗</a><button id="personal-qr">${t("qr")}</button></div>`
         : ""
-    }</section><section class="panel"><h2>${t("createProfile")}</h2><form id="create-profile">${input("name", t("displayName"), "text", "", 'required maxlength="60"')}${languages("profile_language", "ru")}<button class="primary" type="submit">${t("createProfile")}</button></form><hr><button id="general-qr">${t("generalQR")}</button></section></div><section class="panel devices"><h2>${t("deviceAccess")}</h2><p>${t("pairWarning")}</p>${
-      data.devices
-        .filter((d) => d.status !== "revoked")
-        .map(
-          (d) =>
-            `<div class="device-row"><div><strong>${esc(profileName(d.profile_id))} · ${esc(d.label)}</strong><small>${date(d.created_at)}</small></div><code>${esc(d.pairing_code)}</code><span>${t(d.status)}</span><div>${d.status === "pending" ? button(t("approve"), `data-device="${d.id}" data-status="approved"`) : ""}${button(t("revoke"), `data-device="${d.id}" data-status="revoked"`)}</div></div>`,
-        )
-        .join("") || t("none")
-    }</section>`;
+    }</section><section class="panel"><h2>${t("createProfile")}</h2><form id="create-profile">${input("name", t("displayName"), "text", "", 'required maxlength="60"')}${languages("profile_language", "ru")}<button class="primary" type="submit">${t("createProfile")}</button></form><hr><button id="general-qr">${t("generalQR")}</button></section></div>`;
   $("select[name=profile_id]").onchange = (e) => {
     selectedProfile = e.target.value;
     profilesView();
@@ -293,19 +285,6 @@ function profilesView() {
     toast(t("saved"));
   });
   $("#general-qr").onclick = () => qr();
-  $$("[data-device]").forEach(
-    (b) =>
-      (b.onclick = async () => {
-        try {
-          await run("admin_device", {
-            id: b.dataset.device,
-            status: b.dataset.status,
-          });
-        } catch (e) {
-          toast(errorText(e), true);
-        }
-      }),
-  );
 }
 function confirmAction(title, fn) {
   const d = dialog(
