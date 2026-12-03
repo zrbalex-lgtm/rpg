@@ -1912,3 +1912,16 @@ h2{font-size:20px}
 h3{font-size:15.5px}
 .skill-detail h2{font-size:24px}
 .task-card h3{font-size:16px}
+/* Hero layers that grow with rank. */
+.hero-spin{animation:hero-spin 40s linear infinite}
+.hero-spin-rev{animation:hero-spin 60s linear infinite reverse}
+.hero-orbit{animation:hero-spin 14s linear infinite}
+.hero-aura{animation:hero-breathe 4s ease-in-out infinite}
+.hero-bolts{animation:hero-flicker 2.4s steps(1) infinite;filter:drop-shadow(0 0 4px #b48cff)}
+.hero-crown{filter:drop-shadow(0 0 8px #f5d77a)}
+@keyframes hero-spin{to{transform:rotate(360deg)}}
+@keyframes hero-breathe{50%{transform:scale(1.06)}}
+@keyframes hero-flicker{0%,100%{opacity:.9}30%{opacity:.15}55%{opacity:1}70%{opacity:.3}}
+body.reduced .hero-spin,body.reduced .hero-spin-rev,body.reduced .hero-orbit,body.reduced .hero-aura,body.reduced .hero-bolts{animation:none}
+.lore{font-size:13px;line-height:1.55;color:#c3cfe6;font-style:italic;margin:10px 0 14px;padding-left:12px;border-left:2px solid var(--color,#7f9cff)}
+.lore-next{font-size:12px;color:#9fb0cf}

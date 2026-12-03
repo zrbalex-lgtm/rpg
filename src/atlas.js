@@ -16,6 +16,41 @@ export const openTasks = (state, skillId) =>
       task.accepted_x < task.y &&
       task.latest?.status !== "pending",
   ).length;
+// Theme lore for a skill (or one of its rank steps); empty when the theme has none.
+export function skillLore(skill, r) {
+  const key = "lore." + skill.id + (r ? "." + r : "");
+  return dictionaries[lang][key] || "";
+}
+// Visible hero layers per rank index (E=0 … Monarch=7); intensity grows within a rank.
+const auraColors = ["#4f8cff", "#4f8cff", "#59d0ff", "#6fb7ff", "#8f7bff", "#a46bff", "#b45cff", "#c08bff"];
+function heroLayers(level) {
+  const r = ranks.findIndex(([k]) => k === rank(level));
+  const start = ranks[r][1],
+    next = ranks[r + 1]?.[1] ?? start + 1;
+  const within = Math.min(1, (level - start) / Math.max(1, next - start));
+  const c = auraColors[r];
+  const glow = (0.4 + 0.06 * r + 0.2 * within).toFixed(2);
+  let back = "",
+    front = "";
+  if (r >= 1)
+    back += `<radialGradient id="hero-aura"><stop offset=".3" stop-color="${c}" stop-opacity=".08"/><stop offset=".72" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+      <circle class="hero-aura" cy="6" r="58" fill="url(#hero-aura)" opacity="${glow}"/>
+      <ellipse cx="0" cy="58" rx="${26 + 8 * within}" ry="7" fill="${c}" opacity=".55" style="filter:blur(3px)"/>`;
+  if (r >= 2) {
+    back += `<g class="hero-spin" opacity=".8"><circle r="52" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="1 5 6 5"/></g>`;
+    back += `<g class="hero-orbit">${Array.from({ length: 4 + r }, (_, i) => {
+      const a = (i / (4 + r)) * Math.PI * 2;
+      return `<circle cx="${(46 * Math.cos(a)).toFixed(1)}" cy="${(46 * Math.sin(a)).toFixed(1)}" r="${i % 2 ? 1.2 : 1.8}" fill="${c}"/>`;
+    }).join("")}</g>`;
+  }
+  if (r >= 3)
+    front += `<g class="hero-spin-rev"><circle r="83" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="2 9" opacity=".8"/>${[0, 1, 2, 3].map((i) => `<path transform="rotate(${i * 90 + 45}) translate(0 -83)" d="M0 -4 3 0 0 4 -3 0z" fill="${c}"/>`).join("")}</g>`;
+  if (r >= 5)
+    front += `<g class="hero-bolts" stroke="#e3d4ff" stroke-width="2.2" fill="none" stroke-linejoin="round">${[20, 140, 260].map((d) => `<path transform="rotate(${d})" d="M0 -76 5 -84 -1 -88 6 -97"/>`).join("")}</g>`;
+  if (r >= 7)
+    front += `<path class="hero-crown" d="M-20 -86 -14 -100 -7 -90 0 -104 7 -90 14 -100 20 -86z" fill="#f2d98a" stroke="#fff3c4" stroke-width="1"/>`;
+  return { back, front, ring: r >= 1 ? c : null };
+}
 export function branchTitle(skill, r) {
   const key = "branch." + skill.id + "." + r;
   return (
@@ -104,6 +139,7 @@ export function atlas(state, selected, camera, action) {
       prev = { x: px, y: py };
     });
   }
+  const layers = heroLayers(heroLevel);
   const hero = node(
     0,
     0,
@@ -128,6 +164,7 @@ export function atlas(state, selected, camera, action) {
     <circle r="74" fill="url(#portal-metal)"/>
     <g clip-path="url(#portal-opening)" style="isolation:isolate">
       <circle r="69" fill="url(#portal-depth)"/>
+      ${layers.back}
       <g fill="none" stroke="#9bbbf3" stroke-width=".7">
         <ellipse cx="2" cy="-1" rx="62" ry="63" opacity=".25"/>
         <ellipse cx="4" cy="-2" rx="53" ry="55" opacity=".15"/>
@@ -139,7 +176,8 @@ export function atlas(state, selected, camera, action) {
       </g>
     </g>
     <circle r="70" fill="none" stroke="#050a18" stroke-width="2"/>
-    <circle r="74" class="hero-ring"/>` +
+    <circle r="74" class="hero-ring" ${layers.ring ? `style="stroke:${layers.ring}"` : ""}/>
+    ${layers.front}` +
       label(state.profile.name, 97),
     'data-open="hero"',
   );

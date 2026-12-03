@@ -5,7 +5,7 @@ import {
   celebrate,
   rewardPresentation,
 } from "./events.js";
-import { atlas, branchTitle } from "./atlas.js";
+import { atlas, branchTitle, skillLore } from "./atlas.js";
 import { api, mutate } from "./api.js";
 import {
   t,
@@ -185,14 +185,14 @@ function render() {
       else {
         const skill = state.skills.find((s) => s.id === selected);
         dialog(
-          `<div class="eyebrow">${esc(skillName(skill))}</div><h2>${esc(branchTitle(skill, rank(+item.step)))}</h2><p>${t("level")} ${number(+item.step)} · ${number((item.step - 1) * state.rules.skill_step)} XP</p>`,
+          `<div class="eyebrow">${esc(skillName(skill))}</div><h2>${esc(branchTitle(skill, rank(+item.step)))}</h2><p>${t("level")} ${number(+item.step)} · ${number((item.step - 1) * state.rules.skill_step)} XP</p>${loreHTML(skillLore(skill, rank(+item.step)), skill.color)}`,
         );
       }
       return;
     }
     if (item.open === "hero") {
       const d = dialog(
-        `<h2>${esc(state.profile.name)}</h2><p>${esc(title)} · ${t("level")} ${number(h.level)}</p>${bar(h)}<p>${esc(lead.length ? t("leaderDescription", { skills: lead.map(skillName).join(" + ") }) : t("startDescription"))}</p><button id="path">${t("path")}</button>`,
+        `<h2>${esc(state.profile.name)}</h2><p>${esc(title)} · ${t("level")} ${number(h.level)}</p>${bar(h)}<p>${esc(lead.length ? t("leaderDescription", { skills: lead.map(skillName).join(" + ") }) : t("startDescription"))}</p>${loreHTML(t("lore.hero." + rank(h.level)))}<p class="lore-next">${nextLook(h.level)}</p><button id="path">${t("path")}</button>`,
       );
       $("#path", d).onclick = pathPanel;
     } else if (item.open === "collection") {
@@ -204,6 +204,17 @@ function render() {
       dialog(`<h2>${t("history")}</h2>${historyHTML()}`);
   });
   if ($("#claim")) $("#claim").onclick = claimReward;
+}
+function loreHTML(text, color) {
+  return text && !text.startsWith("lore.")
+    ? `<p class="lore"${color ? ` style="--color:${esc(color)}"` : ""}>${esc(text)}</p>`
+    : "";
+}
+function nextLook(level) {
+  const next = ranks.find(([, n]) => n > level && n <= state.rules.hero_max);
+  return next
+    ? `${t("nextLook")}: ${t("rank")} ${next[0]} · ${t("level")} ${number(next[1])}`
+    : t("lookMax");
 }
 function tasksHTML(tasks) {
   // Fully accepted tasks collapse into one line; tap it to see the list.
@@ -243,7 +254,7 @@ function skillPanel(id) {
   const s = state.skills.find((s) => s.id === id);
   const p = progress(s.xp, state.rules.skill_step, state.rules.skill_max);
   const d = dialog(
-    `<section class="skill-detail" style="--color:${s.color}"><div class="skill-detail-heading">${icon(s.icon)}<div class="eyebrow">${esc(name(s))}</div><h2>${esc(branchTitle(s, rank(p.level)))}</h2><span>${t("level")} ${p.level} · ${t("rank")} ${rank(p.level)}</span></section>${bar(p)}<p class="skill-next">${t("nextReward")}: ${nextSkillReward(s, p.level)}</p>${s.unlocked_at ? "" : `<div class="locked-condition"><h3>${t("locked")}</h3>${conditionHTML(s)}</div>`}<h3>${t("quests")}</h3><div class="task-list single">${tasksHTML(state.tasks.filter((x) => x.skill_id === id))}</div><h3>${t("history")}</h3>${historyHTML(id)}`,
+    `<section class="skill-detail" style="--color:${s.color}"><div class="skill-detail-heading">${icon(s.icon)}<div class="eyebrow">${esc(name(s))}</div><h2>${esc(branchTitle(s, rank(p.level)))}</h2><span>${t("level")} ${p.level} · ${t("rank")} ${rank(p.level)}</span></section>${loreHTML(skillLore(s, rank(p.level)) || skillLore(s), s.color)}${bar(p)}<p class="skill-next">${t("nextReward")}: ${nextSkillReward(s, p.level)}</p>${s.unlocked_at ? "" : `${loreHTML(skillLore(s), s.color)}<div class="locked-condition"><h3>${t("locked")}</h3>${conditionHTML(s)}</div>`}<h3>${t("quests")}</h3><div class="task-list single">${tasksHTML(state.tasks.filter((x) => x.skill_id === id))}</div><h3>${t("history")}</h3>${historyHTML(id)}`,
   );
   $$("[data-task]", d).forEach(
     (b) =>
