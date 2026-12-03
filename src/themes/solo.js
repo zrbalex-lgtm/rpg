@@ -51,3 +51,47 @@ export const solo = {
   effects: { particles: 18, sceneLeaseSeconds: 45 },
   sound: { notes: [440, 554, 659], majorNote: 880 },
 };
+
+const paths = {
+  german: [
+    "Чтец рун|Следопыт знаков|Кузнец слов|Хранитель свитков|Мастер глифов|Зодчий письмен|Голос древних|Монарх рун",
+    "Runenleser|Zeichensucher|Wortschmied|Hüter der Rollen|Glyphenmeister|Schriftbaumeister|Stimme der Ahnen|Runenmonarch",
+    "Rune reader|Sign tracker|Wordsmith|Scroll keeper|Glyph master|Script architect|Voice of the ancients|Rune monarch",
+  ],
+  russian: [
+    "Собиратель слов|Сказитель|Летописец|Хранитель сказаний|Мастер притч|Певец былин|Голос веков|Монарх слова",
+    "Wortsammler|Erzähler|Chronist|Sagenhüter|Meister der Gleichnisse|Bardensänger|Stimme der Zeiten|Wortmonarch",
+    "Word collector|Storyteller|Chronicler|Lore keeper|Fable master|Epic bard|Voice of ages|Word monarch",
+  ],
+  english: [
+    "Путник|Чтец карт|Разведчик троп|Штурман|Капитан экспедиции|Искатель миров|Странник звёзд|Монарх дорог",
+    "Wanderer|Kartenleser|Wegfinder|Navigator|Expeditionsleiter|Weltensucher|Sternenreisender|Wegemonarch",
+    "Wayfarer|Map reader|Trail scout|Navigator|Expedition captain|World seeker|Star voyager|Monarch of roads",
+  ],
+  french: [
+    "Ученик чар|Ловец эха|Ткач заклинаний|Хранитель мелодий|Маэстро чар|Заклинатель лун|Голос созвездий|Монарх созвучий",
+    "Zauberlehrling|Echofänger|Spruchweber|Melodienhüter|Klangmeister|Mondbeschwörer|Sternenstimme|Klangmonarch",
+    "Spell apprentice|Echo catcher|Spell weaver|Melody keeper|Charm maestro|Moon caller|Voice of stars|Harmony monarch",
+  ],
+  sport: [
+    "Спринтер|Следопыт пиков|Покоритель скал|Страж перевала|Атлет грома|Гонец бури|Титан вершин|Монарх силы",
+    "Sprinter|Gipfelspäher|Kletterer|Passwächter|Donnerathlet|Sturmbote|Gipfeltitan|Kraftmonarch",
+    "Sprinter|Peak scout|Crag climber|Pass guardian|Thunder athlete|Storm runner|Summit titan|Strength monarch",
+  ],
+  creative: [
+    "Искатель искр|Мастер эскиза|Изобретатель|Ткач образов|Архитектор грёз|Создатель миров|Ваятель звёзд|Монарх творения",
+    "Funkensucher|Skizzenmeister|Erfinder|Bildweber|Traumarchitekt|Weltenschöpfer|Sternenbildner|Schöpfungsmonarch",
+    "Spark seeker|Sketch master|Inventor|Image weaver|Dream architect|World maker|Star sculptor|Creation monarch",
+  ],
+};
+for (const [skill, locales] of Object.entries(paths)) {
+  const names = locales.map((list) => list.split("|"));
+  ["E", "D", "C", "B", "A", "S", "S+", "Monarch"].forEach((rank, i) => {
+    translations["branch." + skill + "." + rank] = names.map((list) => list[i]);
+  });
+}
+Object.assign(translations, {
+  mapHome: ["К герою", "Zum Charakter", "Center on hero"],
+  zoomIn: ["Приблизить", "Vergrössern", "Zoom in"],
+  zoomOut: ["Отдалить", "Verkleinern", "Zoom out"],
+});

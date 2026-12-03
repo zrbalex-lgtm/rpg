@@ -5,7 +5,7 @@ import {
   energyToHero,
   rewardPresentation,
 } from "./events.js";
-import { solo } from "./themes/solo.js";
+import { atlas, branchTitle } from "./atlas.js";
 import { api, mutate, token, makeToken } from "./api.js";
 import {
   t,
@@ -35,7 +35,8 @@ import { xp } from "./progression.js";
 let state = null,
   profileID = null,
   selected = null,
-  tab = "hero",
+  camera = {},
+  detachAtlas = () => {},
   generation = 0,
   polling = false;
 const app = $("#app");
@@ -58,6 +59,7 @@ function chromeEvents() {
 }
 async function showProfiles() {
   const epoch = ++generation;
+  detachAtlas();
   state = null;
   profileID = null;
   selected = null;
@@ -86,10 +88,11 @@ async function showProfiles() {
 }
 async function loadProfile(id) {
   const epoch = ++generation;
+  detachAtlas();
   state = null;
   profileID = id;
   selected = null;
-  tab = "hero";
+  camera = {};
   app.innerHTML = `<div class="loading">HUNTER · ${t("loading")}</div>`;
   try {
     const data = await api("state", { profile_id: id });
@@ -135,46 +138,69 @@ function render() {
   const title = state.profile.active_title
     ? titleName(state.profile.active_title)
     : t("rank." + rank(h.level));
+  detachAtlas();
   app.innerHTML =
     chrome() +
-    `<main class="game"><section class="hero-heading"><div><div class="eyebrow">${t("solo")}</div><h1>${esc(state.profile.name)}<span class="rank-badge">${rank(h.level)}</span></h1><p class="hero-title">${title}</p></div><div class="level-summary"><span>${t("level")}</span><strong>${number(h.level).padStart(2, "0")}</strong><small>${number(state.xp)} XP</small></div></section><nav class="tabs" aria-label="${t("hero")}">${["hero", "quests", "collection", "history"].map((k) => `<button data-tab="${k}" class="${tab === k ? "selected" : ""}">${t(k)}${k === "quests" ? `<span class="count">${state.tasks.filter((x) => !x.latest || ["returned", "rejected"].includes(x.latest.status)).length}</span>` : ""}</button>`).join("")}</nav>${
-      tab === "hero"
-        ? `<section class="arena" aria-label="${t("skills")}"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-art stage-${stage(h.level)}" role="img" aria-label="${esc(title)}"></div><div class="hero-floor"></div><div class="particle-field" aria-hidden="true">${Array.from({ length: solo.effects.particles }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div><div class="nodes">${state.skills
-            .map((s, i) => {
-              const p = progress(
-                s.xp,
-                state.rules.skill_step,
-                state.rules.skill_max,
-              );
-              return `<button class="skill-node ${s.unlocked_at ? "" : "locked"}" data-skill="${s.id}" style="--color:${s.color};--node:${i};--count:${state.skills.length}"><span class="node-symbol">${icon(s.icon)}${s.unlocked_at ? "" : '<span class="seal">◇</span>'}</span><span class="node-text"><small>${esc(name(s))} · ${rank(p.level)}</small><strong>${esc(skillName(s))}</strong><span>${t("level")} ${number(p.level)} · ${number(s.xp)} XP</span><i class="node-progress"><b style="width:${p.percent}%"></b></i></span></button>`;
-            })
-            .join(
-              "",
-            )}</div><div class="arena-caption"><span>${t("system")}</span><p>${lead.length ? t("leaderDescription", { skills: lead.map(skillName).join(" + ") }) : t("startDescription")}</p></div></section><section class="bottom-grid"><div class="panel xp-panel"><div class="row"><h2>${t("totalXP")}</h2><strong>${number(state.xp)} XP</strong></div>${bar(h)}<small class="muted">${t("effort")}</small></div><button class="panel next-panel" id="path"><span class="eyebrow">${t("nextReward")}</span><strong>${h.level === 100 ? t("maxLevel") : t("title:" + Math.min(100, Math.ceil((h.level + 1) / 10) * 10))}</strong><span>${t("path")} →</span></button></section>`
-        : tab === "quests"
-          ? `<section class="task-list">${tasksHTML(state.tasks)}</section>`
-          : tab === "collection"
-            ? collectionHTML()
-            : historyHTML()
-    }${state.events.length ? `<div class="reward-banner"><div>${icon("spark")}<span>${t("rewardsWaiting")} <b>${state.events.length}</b></span></div><button class="primary" id="claim">${t("reward")}</button></div>` : ""}<footer><span>${t("effort")}</span></footer></main>`;
+    `<main class="atlas-shell"><svg id="atlas" aria-label="${t("skills")}" tabindex="0"><g class="world"></g></svg>
+    <div class="atlas-hud"><strong>${esc(state.profile.name)}</strong> <b>${rank(h.level)}</b><small>${t("level")} ${number(h.level)} · ${number(state.xp)} XP</small></div>
+    <div class="map-tools">${[
+      ["out", "zoomOut", "−"],
+      ["home", "mapHome", "⌖"],
+      ["in", "zoomIn", "+"],
+    ]
+      .map(
+        ([key, k, symbol]) =>
+          `<button data-camera="${key}" aria-label="${t(k)}" title="${t(k)}">${symbol}</button>`,
+      )
+      .join("")}</div>
+    ${state.events.length ? `<button class="atlas-claim primary" id="claim">${t("reward")} · ${number(state.events.length)}</button>` : ""}</main>`;
   chromeEvents();
-  $$("[data-tab]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        tab = b.dataset.tab;
-        render();
-      }),
-  );
-  $$("[data-skill]").forEach(
-    (b) => (b.onclick = () => skillPanel(b.dataset.skill)),
-  );
-  $$("[data-task]").forEach(
-    (b) => (b.onclick = () => resultForm(b.dataset.task)),
-  );
-  $$("[data-title]").forEach(
-    (b) => (b.onclick = () => setTitle(b.dataset.title)),
-  );
-  if ($("#path")) $("#path").onclick = pathPanel;
+  detachAtlas = atlas(state, selected, camera, (item) => {
+    if (item.home) {
+      selected = null;
+      render();
+      return;
+    }
+    if (item.skill) {
+      const skill = state.skills.find((s) => s.id === item.skill);
+      if (!skill.unlocked_at) {
+        skillPanel(skill.id);
+        return;
+      }
+      if (selected === skill.id) {
+        skillPanel(skill.id);
+        return;
+      }
+      selected = skill.id;
+      render();
+      document
+        .querySelector("[data-current='true']")
+        ?.focus({ preventScroll: true });
+      return;
+    }
+    if (item.step) {
+      if (item.current === "true") skillPanel(selected);
+      else {
+        const skill = state.skills.find((s) => s.id === selected);
+        dialog(
+          `<div class="eyebrow">${esc(skillName(skill))}</div><h2>${esc(branchTitle(skill, rank(+item.step)))}</h2><p>${t("level")} ${number(+item.step)} · ${number((item.step - 1) * state.rules.skill_step)} XP</p>`,
+        );
+      }
+      return;
+    }
+    if (item.open === "hero") {
+      const d = dialog(
+        `<h2>${esc(state.profile.name)}</h2><p>${esc(title)} · ${t("level")} ${number(h.level)}</p>${bar(h)}<p>${esc(lead.length ? t("leaderDescription", { skills: lead.map(skillName).join(" + ") }) : t("startDescription"))}</p><button id="path">${t("path")}</button>`,
+      );
+      $("#path", d).onclick = pathPanel;
+    } else if (item.open === "collection") {
+      const d = dialog(`<h2>${t("collection")}</h2>${collectionHTML()}`);
+      $$("[data-title]", d).forEach(
+        (b) => (b.onclick = () => setTitle(b.dataset.title)),
+      );
+    } else if (item.open === "history")
+      dialog(`<h2>${t("history")}</h2>${historyHTML()}`);
+  });
   if ($("#claim")) $("#claim").onclick = claimReward;
 }
 function tasksHTML(tasks) {
@@ -201,11 +227,10 @@ function conditionHTML(s) {
     : t("immediate");
 }
 function skillPanel(id) {
-  selected = id;
   const s = state.skills.find((s) => s.id === id);
   const p = progress(s.xp, state.rules.skill_step, state.rules.skill_max);
   const d = dialog(
-    `<section class="skill-detail" style="--color:${s.color}"><div class="skill-detail-heading">${icon(s.icon)}<div class="eyebrow">${esc(name(s))}</div><h2>${esc(skillName(s))}</h2><span>${t("level")} ${p.level} · ${t("rank")} ${rank(p.level)}</span></section>${bar(p)}<p class="skill-next">${t("nextReward")}: ${nextSkillReward(s, p.level)}</p>${s.unlocked_at ? "" : `<div class="locked-condition"><h3>${t("locked")}</h3>${conditionHTML(s)}</div>`}<details><summary>${t("path")}</summary>${rankPath(p.level, state.rules.skill_max)}</details><h3>${t("quests")}</h3><div class="task-list single">${tasksHTML(state.tasks.filter((x) => x.skill_id === id))}</div><h3>${t("history")}</h3>${historyHTML(id)}`,
+    `<section class="skill-detail" style="--color:${s.color}"><div class="skill-detail-heading">${icon(s.icon)}<div class="eyebrow">${esc(name(s))}</div><h2>${esc(branchTitle(s, rank(p.level)))}</h2><span>${t("level")} ${p.level} · ${t("rank")} ${rank(p.level)}</span></section>${bar(p)}<p class="skill-next">${t("nextReward")}: ${nextSkillReward(s, p.level)}</p>${s.unlocked_at ? "" : `<div class="locked-condition"><h3>${t("locked")}</h3>${conditionHTML(s)}</div>`}<h3>${t("quests")}</h3><div class="task-list single">${tasksHTML(state.tasks.filter((x) => x.skill_id === id))}</div><h3>${t("history")}</h3>${historyHTML(id)}`,
   );
   $$("[data-task]", d).forEach(
     (b) =>
@@ -218,7 +243,7 @@ function skillPanel(id) {
 function nextSkillReward(s, level) {
   const rr = ranks
     .filter(([, n]) => n > level && n <= state.rules.skill_max)
-    .map(([r, n]) => ({ level: n, label: t("rank." + r) }));
+    .map(([r, n]) => ({ level: n, label: branchTitle(s, r) }));
   const custom = (state.rewards || [])
     .filter(
       (r) =>
@@ -259,7 +284,7 @@ function collectionHTML() {
   const titles = state.collection.filter(
     (x) => x.startsWith("title:") || x.startsWith("reward:"),
   );
-  return `<section class="collection-grid">${titles.map((k) => `<button class="panel title-card ${state.profile.active_title === k ? "selected" : ""}" data-title="${k}">${icon("star")}<strong>${titleName(k)}</strong><span>${state.profile.active_title === k ? t("active") : t("selectTitle")}</span></button>`).join("") || `<p class="empty">${t("emptyCollection")}</p>`}${titles.length ? button(t("defaultTitle"), 'data-title=""') : ""}</section>`;
+  return `<section class="collection-grid">${titles.map((k) => `<button class="panel title-card ${state.profile.active_title === k ? "selected" : ""}" data-title="${k}">${icon("star")}<strong>${esc(titleName(k))}</strong><span>${state.profile.active_title === k ? t("active") : t("selectTitle")}</span></button>`).join("") || `<p class="empty">${t("emptyCollection")}</p>`}${titles.length ? button(t("defaultTitle"), 'data-title=""') : ""}</section>`;
 }
 async function setTitle(title) {
   try {
@@ -267,6 +292,7 @@ async function setTitle(title) {
       profile_id: profileID,
       active_title: title || null,
     });
+    $("#dialog").close();
     await refresh();
     render();
     toast(t("saved"));

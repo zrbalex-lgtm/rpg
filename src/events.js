@@ -42,7 +42,7 @@ export function playSound(major) {
 export async function energyToHero(event) {
   if (reduced()) return;
   const node = $(`[data-skill="${event.payload.skill}"]`),
-    hero = $(".hero-art");
+    hero = $(".hero-art-img");
   if (!node || !hero) return;
   node.classList.add("node-award");
   setTimeout(() => node.classList.remove("node-award"), 1700);
