@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { milestones, branchTitle } from "../src/atlas.js";
+import { milestones, branchTitle, openTasks } from "../src/atlas.js";
 import { setLanguage } from "../src/i18n.js";
 test("branch previews obey the current level, horizon and configured cap",()=>{
   assert.deepEqual(milestones(8,100),[["D",8],["C",11],["B",21],["A",36]]);
@@ -16,4 +16,17 @@ test("language subjects have different paths in each UI language",()=>{
     }
     assert.equal(branchTitle({id:"custom",names:{ru:"Шахматы"}},"D"),"Шахматы · D");
   }
+});
+test("open task count skips fully accepted and pending tasks",()=>{
+  const state={tasks:[
+    {skill_id:"math",accepted_x:0,y:8},
+    {skill_id:"math",accepted_x:6,y:8},
+    {skill_id:"math",accepted_x:8,y:8},
+    {skill_id:"math",accepted_x:0,y:8,latest:{status:"pending"}},
+    {skill_id:"math",accepted_x:0,y:8,latest:{status:"returned"}},
+    {skill_id:"german",accepted_x:0,y:5},
+  ]};
+  assert.equal(openTasks(state,"math"),3);
+  assert.equal(openTasks(state,"german"),1);
+  assert.equal(openTasks(state,"english"),0);
 });

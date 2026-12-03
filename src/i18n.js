@@ -23,6 +23,7 @@ const rows = {
   hero: ["Персонаж", "Charakter", "Character"],
   skills: ["Навыки", "Fähigkeiten", "Skills"],
   quests: ["Задания", "Aufgaben", "Assignments"],
+  doneTasks: ["Выполнено", "Erledigt", "Completed"],
   collection: ["Коллекция", "Sammlung", "Collection"],
   history: ["История", "Verlauf", "History"],
   settings: ["Настройки", "Einstellungen", "Settings"],

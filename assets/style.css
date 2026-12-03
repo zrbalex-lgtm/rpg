@@ -1839,3 +1839,19 @@ body:has(.atlas-shell) .topbar {flex:none}
 .map-tools{bottom:16px;right:16px;display:flex;gap:4px}
 .map-tools button{width:44px;height:44px;padding:0;font-size:21px;background:#152039}
 .atlas-claim{left:12px;bottom:16px}
+
+/* Available-task badge on skill nodes. */
+.task-badge circle{fill:var(--ink);stroke:#090f20;stroke-width:2.5}
+.task-badge text{font:700 14px system-ui,sans-serif;text-anchor:middle;fill:#081022}
+/* Completed tasks collapse into a single expandable line. */
+.done-tasks{border:1px solid #29344c;border-radius:10px;background:#0f1626;font-size:13px}
+.done-tasks summary{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;list-style:none;color:#b8c6de;min-height:44px;box-sizing:border-box}
+.done-tasks summary::-webkit-details-marker{display:none}
+.done-tasks summary::after{content:"▾";margin-left:4px;transition:transform .2s}
+.done-tasks[open] summary::after{transform:rotate(180deg)}
+.done-mark{color:#96e4c9}
+.done-xp{margin-left:auto;color:#96e4c9;font-size:12px}
+.done-tasks ul{list-style:none;margin:0;padding:0 16px 10px}
+.done-tasks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid #ffffff0d}
+.done-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dce6f7}
+.done-tasks small{color:#8fa1c2;white-space:nowrap}
