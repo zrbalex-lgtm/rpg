@@ -16,6 +16,49 @@ export const openTasks = (state, skillId) =>
       task.accepted_x < task.y &&
       task.latest?.status !== "pending",
   ).length;
+// Random starfield tiles (seeded, so the sky looks the same on every visit).
+// Large, mutually non-aligned tile sizes hide the repetition.
+const STAR_LAYERS = [
+  { depth: 0.06, w: 1031, h: 977, count: 340, r: [0.55, 1.15], seed: 7, colors: ["#8fa3c4", "#7f8fb8", "#a3a9c9"] },
+  { depth: 0.18, w: 1283, h: 1201, count: 170, r: [0.8, 1.7], seed: 19, colors: ["#aec8dc", "#a6adcf", "#c4d4f2"] },
+  { depth: 0.38, w: 1543, h: 1427, count: 70, r: [1.1, 2.6], seed: 43, colors: ["#e3eeff", "#d6c9ff", "#bfe2ff", "#fff1d6"] },
+];
+const tileCache = {};
+function starTile(l) {
+  if (tileCache[l.seed]) return tileCache[l.seed];
+  let x = l.seed;
+  // Mulberry32 PRNG.
+  const rnd = () => {
+    x |= 0;
+    x = (x + 0x6d2b79f5) | 0;
+    let t = Math.imul(x ^ (x >>> 15), 1 | x);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  let dots = "",
+    lastX = 0,
+    lastY = 0;
+  for (let i = 0; i < l.count; i++) {
+    // Skewed sizes: many faint specks, few bright stars; occasional loose clusters.
+    const big = Math.pow(rnd(), 3);
+    const r = l.r[0] + (l.r[1] - l.r[0]) * big;
+    const a = 0.5 + 0.5 * Math.pow(rnd(), 0.6);
+    let cx = rnd() * l.w,
+      cy = rnd() * l.h;
+    if (rnd() < 0.18 && i > 0) {
+      cx = (cx * 0.15 + lastX * 0.85 + (rnd() - 0.5) * 60 + l.w) % l.w;
+      cy = (cy * 0.15 + lastY * 0.85 + (rnd() - 0.5) * 60 + l.h) % l.h;
+    }
+    lastX = cx;
+    lastY = cy;
+    const c = l.colors[Math.floor(rnd() * l.colors.length)];
+    dots += `<circle cx='${cx.toFixed(1)}' cy='${cy.toFixed(1)}' r='${r.toFixed(2)}' fill='${c}' fill-opacity='${a.toFixed(2)}'/>`;
+    if (r > l.r[1] * 0.75)
+      dots += `<circle cx='${cx.toFixed(1)}' cy='${cy.toFixed(1)}' r='${(r * 3).toFixed(1)}' fill='${c}' fill-opacity='.12'/>`;
+  }
+  const svgText = `<svg xmlns='http://www.w3.org/2000/svg' width='${l.w}' height='${l.h}'>${dots}</svg>`;
+  return (tileCache[l.seed] = `url("data:image/svg+xml,${encodeURIComponent(svgText)}")`);
+}
 // Theme lore for a skill (or one of its rank steps); empty when the theme has none.
 export function skillLore(skill, r) {
   const key = "lore." + skill.id + (r ? "." + r : "");
@@ -222,11 +265,8 @@ export function atlas(state, selected, camera, action) {
   };
   // Star layers sit "behind" the map: each moves and scales by a fraction (depth) of the camera.
   const shell = svg.parentElement;
-  const starLayers = [
-    { depth: 0.06, w: 97, h: 89 },
-    { depth: 0.18, w: 151, h: 137 },
-    { depth: 0.38, w: 233, h: 211 },
-  ];
+  const starLayers = STAR_LAYERS;
+  starLayers.forEach((l, i) => shell.style?.setProperty(`--star-i${i}`, starTile(l)));
   function parallax(width, height) {
     starLayers.forEach((l, i) => {
       const k = Math.pow(camera.z, l.depth);

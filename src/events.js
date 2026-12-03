@@ -62,11 +62,11 @@ function floatText(target, text, major, dy = 0.3) {
   document.body.append(el);
   setTimeout(() => el.remove(), 2200);
 }
-// Energy travels from the skill node into the hero, then the hero reacts.
+// XP reward: a comet with a tail flies from the skill to the hero, circles it once,
+// dives into the centre and bursts: flash, rays, shaking and blurred map, slow shockwave.
 export async function celebrate(event, major) {
   const p = event.payload || {};
   const hero = $('[data-open="hero"]');
-  const node = p.skill ? $(`[data-skill="${p.skill}"]`) : null;
   const label =
     p.delta !== undefined
       ? `${p.delta >= 0 ? "+" : ""}${number(p.delta)} XP`
@@ -75,34 +75,159 @@ export async function celebrate(event, major) {
     if (hero) floatText(hero, label, false);
     return;
   }
-  if (node) {
-    pulse(node, "node-award", 1500);
-    await wait(250);
-    const a = node.getBoundingClientRect(),
-      b = hero.getBoundingClientRect();
-    const dot = document.createElement("i");
-    dot.className = "energy-travel";
-    document.body.append(dot);
-    try {
-      await dot.animate(
-        [
-          { left: a.x + a.width / 2 + "px", top: a.y + a.height / 2 + "px", opacity: 1, transform: "scale(.6)" },
-          { left: b.x + b.width / 2 + "px", top: b.y + b.height / 2 + "px", opacity: 1, transform: "scale(2)" },
-          { left: b.x + b.width / 2 + "px", top: b.y + b.height / 2 + "px", opacity: 0, transform: "scale(5)" },
-        ],
-        { duration: 800, easing: "cubic-bezier(.5,0,.75,0)" },
-      ).finished;
-    } finally {
-      dot.remove();
-    }
-  }
-  pulse(hero, major ? "hero-award major" : "hero-award", 1800);
+  await cometScene(p.skill, major || p.new_level > p.old_level);
   floatText(hero, label, false);
   if (p.new_level > p.old_level) {
     await wait(700);
     floatText(hero, `${t("level")} ${number(p.new_level)}`, true, 0.62);
   }
   await wait(900);
+}
+async function cometScene(skillId, major) {
+  const svg = $("#atlas"),
+    world = $("#atlas .world"),
+    hero = $('[data-open="hero"]');
+  const node = skillId ? $(`[data-skill="${skillId}"]`) : null;
+  if (!svg || !world) return;
+  const color = node?.style.getPropertyValue("--ink").trim() || "#9fd4ff";
+  const m = node && /translate\(([-\d.e]+)[ ,]+([-\d.e]+)\)/.exec(node.getAttribute("transform"));
+  const P = m ? { x: +m[1], y: +m[2] } : { x: 0, y: -320 };
+  if (node) pulse(node, "node-award", 1500);
+  const fx = el("g", { class: "awaken-fx" });
+  const defs = el("defs");
+  const grad = el("radialGradient", { id: "fx-core" });
+  grad.append(
+    el("stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": "1" }),
+    el("stop", { offset: ".35", "stop-color": color, "stop-opacity": ".8" }),
+    el("stop", { offset: "1", "stop-color": color, "stop-opacity": "0" }),
+  );
+  defs.append(grad);
+  const tail = el("g");
+  const head = el("circle", { r: "6", fill: "url(#fx-core)" });
+  const sparks = el("g");
+  fx.append(defs, tail, head, sparks);
+  world.append(fx);
+  const parts = [];
+  const emit = (x, y, n, speed) => {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2,
+        v = speed * (0.3 + Math.random());
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.015 + Math.random() * 0.025, r: 0.6 + Math.random() * 1.6 });
+    }
+  };
+  let last = performance.now();
+  const drawSparks = () => {
+    const now = performance.now(),
+      dt = Math.min(48, now - last) / 16.7;
+    last = now;
+    let html = "";
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const q = parts[i];
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+      q.vx *= 0.95;
+      q.vy *= 0.95;
+      q.life -= q.decay * dt;
+      if (q.life <= 0) parts.splice(i, 1);
+      else html += `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${(q.r * q.life).toFixed(2)}" fill="${q.life > 0.55 ? "#fff" : color}" opacity="${q.life.toFixed(2)}"/>`;
+    }
+    sparks.innerHTML = html;
+  };
+  // The tail is the head's recent positions, drawn as shrinking, fading dots.
+  const trail = [];
+  const TAIL = 26;
+  const place = (x, y, size) => {
+    trail.push({ x, y });
+    if (trail.length > TAIL) trail.shift();
+    head.setAttribute("cx", x.toFixed(1));
+    head.setAttribute("cy", y.toFixed(1));
+    head.setAttribute("r", size.toFixed(1));
+    tail.innerHTML = trail
+      .map((q, i) => {
+        const k = (i + 1) / trail.length;
+        return `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${(size * 0.75 * k).toFixed(2)}" fill="${k > 0.85 ? "#fff" : color}" opacity="${(k * 0.85).toFixed(2)}"/>`;
+      })
+      .join("");
+  };
+  // Leg 1: curved flight from the skill to the orbit (quadratic Bezier with a side bend).
+  const D = Math.hypot(P.x, P.y) || 1;
+  const ux = P.x / D,
+    uy = P.y / D;
+  const ORBIT = 100;
+  const start = { x: P.x - ux * 30, y: P.y - uy * 30 };
+  const entryAngle = Math.atan2(uy, ux) + 0.9;
+  const entry = { x: Math.cos(entryAngle) * ORBIT, y: Math.sin(entryAngle) * ORBIT };
+  const ctrl = { x: (start.x + entry.x) / 2 - uy * D * 0.35, y: (start.y + entry.y) / 2 + ux * D * 0.35 };
+  await frames(1100, (k) => {
+    const e = k * k * (3 - 2 * k);
+    const x = (1 - e) * (1 - e) * start.x + 2 * (1 - e) * e * ctrl.x + e * e * entry.x;
+    const y = (1 - e) * (1 - e) * start.y + 2 * (1 - e) * e * ctrl.y + e * e * entry.y;
+    place(x, y, 5 + 2 * k);
+    if (Math.random() < 0.5) emit(x, y, 1, 0.5);
+    drawSparks();
+  });
+  // Leg 2: one accelerating lap around the hero, then a dive into the centre.
+  await frames(1300, (k) => {
+    const lap = Math.pow(k, 1.8);
+    const a = entryAngle + lap * Math.PI * 2.2;
+    const r = ORBIT * (k < 0.78 ? 1 : 1 - (k - 0.78) / 0.22);
+    const x = Math.cos(a) * r,
+      y = Math.sin(a) * r;
+    place(x, y, 7 + 3 * k);
+    emit(x, y, 1 + Math.round(k * 3), 0.8 + k * 1.6);
+    drawSparks();
+  });
+  head.remove();
+  tail.remove();
+  // Burst: flash, rays, shaking blurred map, slow shockwave.
+  playSound(true);
+  pulse(hero, major ? "hero-award major" : "hero-award", 1800);
+  const flash = el("circle", { r: "10", fill: "url(#fx-core)" });
+  const rays = el("g", { stroke: "#ffffff", "stroke-linecap": "round" });
+  const RAYS = major ? 18 : 12;
+  const rayData = Array.from({ length: RAYS }, (_, i) => ({
+    a: (i / RAYS) * Math.PI * 2 + Math.random() * 0.2,
+    len: 110 + Math.random() * (major ? 170 : 110),
+    w: 1.5 + Math.random() * 2.5,
+  }));
+  const shock = el("circle", { r: "60", fill: "none", stroke: color, "stroke-width": "6" });
+  const shock2 = el("circle", { r: "60", fill: "none", stroke: "#ffffff", "stroke-width": "2" });
+  fx.insertBefore(shock, sparks);
+  fx.insertBefore(shock2, sparks);
+  fx.insertBefore(rays, sparks);
+  fx.insertBefore(flash, sparks);
+  emit(0, 0, major ? 90 : 60, major ? 6 : 4.5);
+  const power = major ? 1.4 : 1;
+  await frames(major ? 2200 : 1800, (k) => {
+    const burst = Math.min(1, k / 0.35);
+    const eb = 1 - Math.pow(1 - burst, 3);
+    flash.setAttribute("r", (10 + 120 * power * eb).toFixed(1));
+    flash.setAttribute("opacity", Math.max(0, 1 - burst).toFixed(2));
+    rays.innerHTML = rayData
+      .map((r) => {
+        const inner = 30 + r.len * eb * 0.35,
+          outer = 30 + r.len * eb;
+        return `<line x1="${(Math.cos(r.a) * inner).toFixed(1)}" y1="${(Math.sin(r.a) * inner).toFixed(1)}" x2="${(Math.cos(r.a) * outer).toFixed(1)}" y2="${(Math.sin(r.a) * outer).toFixed(1)}" stroke-width="${(r.w * (1 - burst)).toFixed(2)}" opacity="${(1 - burst).toFixed(2)}"/>`;
+      })
+      .join("");
+    // The shockwave keeps expanding and fades slowly over the whole phase.
+    const ew = 1 - Math.pow(1 - k, 2.2);
+    shock.setAttribute("r", (60 + 340 * power * ew).toFixed(1));
+    shock.setAttribute("stroke-width", (6 * (1 - k) + 0.5).toFixed(2));
+    shock.setAttribute("opacity", Math.pow(1 - k, 1.4).toFixed(2));
+    shock2.setAttribute("r", (60 + 300 * power * ew).toFixed(1));
+    shock2.setAttribute("opacity", (0.7 * Math.pow(1 - k, 2)).toFixed(2));
+    // Everything shakes and blurs at the moment of merging, then settles.
+    const quake = Math.max(0, 1 - k / 0.45);
+    const amp = 7 * power * quake * quake;
+    svg.style.transform = `translate(${((Math.random() - 0.5) * 2 * amp).toFixed(1)}px,${((Math.random() - 0.5) * 2 * amp).toFixed(1)}px)`;
+    svg.style.filter = quake > 0 ? `blur(${(2.6 * power * quake * quake).toFixed(2)}px)` : "";
+    drawSparks();
+  });
+  svg.style.transform = "";
+  svg.style.filter = "";
+  await frames(400, () => drawSparks());
+  fx.remove();
 }
 // Awakening scene on the map (world coordinates, hero at 0,0):
 // 1) a snake-like line crawls from the skill to the hero, 2) coils around it ever faster,
