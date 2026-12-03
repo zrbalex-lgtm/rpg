@@ -3,9 +3,12 @@ import { stage } from "./progression.js";
 import { esc, icon, $ } from "./ui.js";
 import { solo } from "./themes/solo.js";
 let audioContext;
-export const reduced = () =>
-  localStorage.getItem("hunter.motion") === "on" ||
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
+// The in-game toggle wins; without it, follow the OS reduced-motion setting.
+export const reduced = () => {
+  const own = localStorage.getItem("hunter.motion");
+  if (own === "on" || own === "off") return own === "on";
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 // Call directly in the click handler, before the first network await (Safari autoplay).
 export function armSound() {
   if (localStorage.getItem("hunter.sound") === "off") return;
