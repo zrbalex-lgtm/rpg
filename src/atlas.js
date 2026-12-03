@@ -209,7 +209,27 @@ export function atlas(state, selected, camera, action) {
         height / camera.z,
       ].join(" "),
     );
+    parallax(width, height);
   };
+  // Star layers sit "behind" the map: each moves and scales by a fraction (depth) of the camera.
+  const shell = svg.parentElement;
+  const starLayers = [
+    { depth: 0.06, w: 97, h: 89 },
+    { depth: 0.18, w: 151, h: 137 },
+    { depth: 0.38, w: 233, h: 211 },
+  ];
+  function parallax(width, height) {
+    starLayers.forEach((l, i) => {
+      const k = Math.pow(camera.z, l.depth);
+      const x = width / 2 - camera.x * camera.z * l.depth;
+      const y = height / 2 - camera.y * camera.z * l.depth;
+      shell.style.setProperty(`--star-s${i}`, `${(l.w * k).toFixed(1)}px ${(l.h * k).toFixed(1)}px`);
+      shell.style.setProperty(`--star-p${i}`, `${x.toFixed(1)}px ${y.toFixed(1)}px`);
+    });
+    // Nebulae drift on the farthest plane.
+    shell.style.setProperty("--neb-x", `${(-camera.x * camera.z * 0.03).toFixed(1)}px`);
+    shell.style.setProperty("--neb-y", `${(-camera.y * camera.z * 0.03).toFixed(1)}px`);
+  }
   // Camera frame that fits a group of points into the viewport.
   function frame(group) {
     const xs = group.map((p) => p.x),
