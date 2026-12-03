@@ -123,7 +123,11 @@ async function refresh() {
     if (JSON.stringify(data) !== JSON.stringify(state)) {
       state = data;
       setLanguage(state.profile.language);
-      if (!$("#dialog").open && !document.activeElement?.closest("form"))
+      if (
+        !celebrating &&
+        !$("#dialog").open &&
+        !document.activeElement?.closest("form")
+      )
         render();
     }
     $(".connection-dot")?.classList.remove("offline");
@@ -229,7 +233,7 @@ function awakenDialog(s) {
       camera.awakening = s.id;
       render();
       playSound(false);
-      await awakenScene(s.id);
+      await awakenScene(s.id, s.color);
     } catch (err) {
       toast(errorText(err), true);
       b.disabled = false;
