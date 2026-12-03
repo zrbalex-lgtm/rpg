@@ -97,7 +97,38 @@ export function atlas(state, selected, camera, action) {
     0,
     0,
     t("hero"),
-    `<circle r="74" class="hero-ring"/><svg class="hero-art-img" x="-41" y="-73" width="82" height="146" viewBox="0 0 82 146"><image href="assets/hunter-evolution.webp" x="${-stage(heroLevel) * 82}" width="246" height="146" preserveAspectRatio="none"/></svg>` +
+    `<defs>
+      <clipPath id="portal-opening"><circle r="69"/></clipPath>
+      <radialGradient id="portal-depth" cx=".53" cy=".49" r=".54">
+        <stop stop-color="#080b20"/><stop offset=".60" stop-color="#0c1230"/>
+        <stop offset=".82" stop-color="#253259"/><stop offset=".93" stop-color="#101830"/>
+        <stop offset="1" stop-color="#040814"/>
+      </radialGradient>
+      <linearGradient id="portal-metal" x2=".72" y2="1">
+        <stop stop-color="#c4eeff"/><stop offset=".27" stop-color="#48597d"/>
+        <stop offset=".58" stop-color="#172139"/><stop offset="1" stop-color="#928acb"/>
+      </linearGradient>
+      <linearGradient id="portal-feather">
+        <stop stop-color="black"/><stop offset=".16" stop-color="white"/>
+        <stop offset=".82" stop-color="white"/><stop offset="1" stop-color="black"/>
+      </linearGradient>
+      <mask id="portal-portrait"><rect x="-35" y="-64" width="70" height="140" fill="url(#portal-feather)"/></mask>
+    </defs>
+    <circle r="74" fill="url(#portal-metal)"/>
+    <g clip-path="url(#portal-opening)" style="isolation:isolate">
+      <circle r="69" fill="url(#portal-depth)"/>
+      <g fill="none" stroke="#9bbbf3" stroke-width=".7">
+        <ellipse cx="2" cy="-1" rx="62" ry="63" opacity=".25"/>
+        <ellipse cx="4" cy="-2" rx="53" ry="55" opacity=".15"/>
+      </g>
+      <g mask="url(#portal-portrait)" style="mix-blend-mode:screen">
+        <svg class="hero-art-img" x="-35" y="-64" width="70" height="140" viewBox="0 0 70 140" overflow="hidden">
+          <image href="assets/hunter-evolution.webp" x="${-stage(heroLevel) * 70}" width="210" height="140"/>
+        </svg>
+      </g>
+    </g>
+    <circle r="70" fill="none" stroke="#050a18" stroke-width="2"/>
+    <circle r="74" class="hero-ring"/>` +
       label(state.profile.name, 97),
     'data-open="hero"',
   );
