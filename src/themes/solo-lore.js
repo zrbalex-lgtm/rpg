@@ -123,6 +123,57 @@ const skills = {
       ["Монарх творения. Всё, что ты задумал, может стать реальностью.", "Schöpfungsmonarch. Alles, was du dir ausdenkst, kann Wirklichkeit werden.", "Creation monarch. Everything you imagine can become real."],
     ],
   },
+  latain: {
+    about: [
+      "Латынь — язык, на котором тысячелетиями записывали законы, науку и названия звёзд. Кто её знает, узнаёт корни сотен слов в других языках.",
+      "Latein ist die Sprache, in der jahrtausendelang Gesetze, Wissenschaft und Sternnamen geschrieben wurden. Wer sie kennt, erkennt die Wurzeln hunderter Wörter in anderen Sprachen.",
+      "Latin is the language in which laws, science and star names were written for thousands of years. Whoever knows it sees the roots of hundreds of words in other languages.",
+    ],
+    steps: [
+      ["Ты разбираешь первые слова на древних камнях: aqua, terra, stella.", "Du entzifferst die ersten Wörter auf alten Steinen: aqua, terra, stella.", "You decipher the first words on ancient stones: aqua, terra, stella."],
+      ["Надписи на монетах, гербах и фасадах больше не загадка — ты читаешь их как подсказки.", "Inschriften auf Münzen, Wappen und Fassaden sind kein Rätsel mehr – du liest sie wie Hinweise.", "Inscriptions on coins, crests and buildings are no longer riddles – you read them like clues."],
+      ["Склонения и спряжения подчиняются тебе: слово меняет форму, а ты всё равно видишь его суть.", "Deklinationen und Konjugationen gehorchen dir: Ein Wort ändert seine Form, und du erkennst trotzdem seinen Kern.", "Declensions and conjugations obey you: a word changes shape, yet you still see its core."],
+      ["Тебе доверяют древние кодексы. Ты переводишь короткие тексты и находишь латинские корни в немецком, английском и французском.", "Man vertraut dir alte Kodizes an. Du übersetzt kurze Texte und findest lateinische Wurzeln im Deutschen, Englischen und Französischen.", "Ancient codices are entrusted to you. You translate short texts and find Latin roots in German, English and French."],
+      ["Как оратор на форуме, ты разбираешь сложные фразы и объясняешь их другим.", "Wie ein Redner auf dem Forum zerlegst du schwierige Sätze und erklärst sie anderen.", "Like an orator in the Forum, you take apart difficult sentences and explain them to others."],
+      ["Цицерон и Цезарь говорят с тобой напрямую — ты читаешь подлинники без словаря.", "Cicero und Caesar sprechen direkt zu dir – du liest Originaltexte ohne Wörterbuch.", "Cicero and Caesar speak to you directly – you read the originals without a dictionary."],
+      ["Ты слышишь голос Империи в каждом научном термине и в названии каждого созвездия.", "Du hörst die Stimme des Imperiums in jedem Fachbegriff und im Namen jedes Sternbilds.", "You hear the voice of the Empire in every scientific term and in the name of every constellation."],
+      ["Монарх латыни. Древний язык снова живёт — потому что ты на нём думаешь.", "Monarch des Lateins. Die alte Sprache lebt wieder – weil du in ihr denkst.", "Latin monarch. The ancient language lives again – because you think in it."],
+    ],
+  },
+  biology: {
+    about: [
+      "Биология — наука о живом: от крошечной клетки до целых лесов и океанов. Охотник, который понимает жизнь, видит то, что скрыто от других.",
+      "Biologie ist die Wissenschaft vom Leben: von der winzigen Zelle bis zu ganzen Wäldern und Ozeanen. Ein Hunter, der das Leben versteht, sieht, was anderen verborgen bleibt.",
+      "Biology is the science of life: from a tiny cell to whole forests and oceans. A hunter who understands life sees what stays hidden from others.",
+    ],
+    steps: [
+      ["Ты замечаешь жизнь повсюду: в капле воды, на листе, под камнем.", "Du entdeckst Leben überall: in einem Wassertropfen, auf einem Blatt, unter einem Stein.", "You notice life everywhere: in a drop of water, on a leaf, under a stone."],
+      ["Ты собираешь образцы и описываешь их, как настоящий исследователь природы.", "Du sammelst Proben und beschreibst sie wie ein echter Naturforscher.", "You collect specimens and describe them like a true naturalist."],
+      ["Микроскоп открывает тебе тайный мир клеток — крошечных строителей всего живого.", "Das Mikroskop öffnet dir die geheime Welt der Zellen – der winzigen Baumeister allen Lebens.", "The microscope opens the secret world of cells – the tiny builders of all life."],
+      ["Ты видишь связи: кто кем питается, кто кому помогает и почему исчезновение одного вида меняет весь лес.", "Du erkennst Zusammenhänge: wer wen frisst, wer wem hilft und warum das Verschwinden einer Art den ganzen Wald verändert.", "You see the connections: who eats whom, who helps whom, and why losing one species changes the whole forest."],
+      ["История эволюции раскрывается перед тобой: как за миллионы лет жизнь находила новые формы.", "Die Geschichte der Evolution öffnet sich dir: wie das Leben über Millionen Jahre neue Formen fand.", "The story of evolution opens before you: how life found new forms over millions of years."],
+      ["Ты читаешь код жизни — ДНК — и понимаешь, как из него вырастает целый организм.", "Du liest den Code des Lebens – die DNA – und verstehst, wie daraus ein ganzer Organismus wächst.", "You read the code of life – DNA – and understand how a whole organism grows from it."],
+      ["Вся биосфера звучит для тебя как единый живой организм.", "Die ganze Biosphäre klingt für dich wie ein einziger lebender Organismus.", "The whole biosphere sounds to you like one single living organism."],
+      ["Монарх жизни. Ни одна загадка живой природы не спрячется от тебя.", "Monarch des Lebens. Kein Rätsel der Natur bleibt vor dir verborgen.", "Monarch of life. No mystery of living nature can hide from you."],
+    ],
+  },
+  history: {
+    about: [
+      "История — карта прошлого. Кто знает, как жили, сражались и изобретали люди до нас, лучше понимает, куда идёт мир.",
+      "Geschichte ist die Karte der Vergangenheit. Wer weiss, wie Menschen vor uns lebten, kämpften und erfanden, versteht besser, wohin die Welt geht.",
+      "History is the map of the past. Whoever knows how people before us lived, fought and invented understands better where the world is heading.",
+    ],
+    steps: [
+      ["Ты находишь первые артефакты: старые монеты, карты и фотографии хранят свои истории.", "Du findest die ersten Artefakte: Alte Münzen, Karten und Fotos bewahren ihre Geschichten.", "You find your first artifacts: old coins, maps and photos keep their stories."],
+      ["Летописи открываются тебе: ты отличаешь Древний Египет от Рима и знаешь, кто строил пирамиды.", "Die Chroniken öffnen sich dir: Du unterscheidest das alte Ägypten von Rom und weisst, wer die Pyramiden baute.", "The chronicles open up: you tell ancient Egypt from Rome and know who built the pyramids."],
+      ["Даты выстраиваются в линию времени, и события перестают быть случайными.", "Jahreszahlen reihen sich zu einer Zeitleiste, und Ereignisse sind nicht mehr zufällig.", "Dates line up into a timeline, and events stop being random."],
+      ["Ты разбираешься в династиях и правителях: кто кому наследовал и почему падали королевства.", "Du kennst dich mit Dynastien und Herrschern aus: wer wem folgte und warum Königreiche fielen.", "You know your dynasties and rulers: who succeeded whom and why kingdoms fell."],
+      ["Как стратег, ты видишь причины и последствия: одна битва или изобретение меняет целую эпоху.", "Wie ein Stratege siehst du Ursachen und Folgen: Eine Schlacht oder Erfindung verändert eine ganze Epoche.", "Like a strategist you see causes and consequences: one battle or invention changes an entire era."],
+      ["Архивы империй доверяют тебе свои тайны — ты сравниваешь источники и находишь правду.", "Die Archive der Reiche vertrauen dir ihre Geheimnisse an – du vergleichst Quellen und findest die Wahrheit.", "The archives of empires trust you with their secrets – you compare sources and find the truth."],
+      ["Ты стоишь на страже времён: прошлое помогает тебе понимать настоящее.", "Du wachst über die Zeiten: Die Vergangenheit hilft dir, die Gegenwart zu verstehen.", "You stand guard over the ages: the past helps you understand the present."],
+      ["Монарх времени. Тысячелетия истории лежат перед тобой, как открытая книга.", "Monarch der Zeit. Jahrtausende der Geschichte liegen vor dir wie ein offenes Buch.", "Monarch of time. Millennia of history lie before you like an open book."],
+    ],
+  },
 };
 // What visibly changes on the hero at each rank (matches the layers in atlas.js).
 const hero = [

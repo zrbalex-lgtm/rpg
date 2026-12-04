@@ -4,7 +4,7 @@ import { lore } from "../src/themes/solo-lore.js";
 
 const ranks = ["E", "D", "C", "B", "A", "S", "S+", "Monarch"];
 test("every built-in skill and the hero have lore for all ranks in ru/de/en", () => {
-  for (const id of ["math", "german", "russian", "french", "english", "sport", "creative", "hero"]) {
+  for (const id of ["math", "german", "russian", "french", "english", "sport", "creative", "latain", "biology", "history", "hero"]) {
     if (id !== "hero") assert.ok(lore["lore." + id], id);
     for (const r of ranks) {
       const v = lore[`lore.${id}.${r}`];
