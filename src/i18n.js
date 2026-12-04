@@ -71,6 +71,7 @@ const rows = {
     "You are a hunter now. Awaken skills, complete assignments and reach new ranks.",
   ],
   questReward: ["Награда", "Belohnung", "Reward"],
+  takeTitle: ["Забрать титул", "Titel holen", "Take title"],
   "title:awakened": ["Пробуждённый", "Der Erwachte", "The Awakened"],
   awakenQuestion: [
     "Начать развивать это умение?",
