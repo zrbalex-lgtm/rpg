@@ -343,7 +343,7 @@ async function completeQuest() {
     render();
     playSound(true);
     const d = dialog(
-      `<section class="system-window done"><div class="eyebrow">${t("questSystem")}</div><h2>${t("questDone")}</h2><p>${t("questDoneText")}</p><div class="quest-reward">${icon("star")}<span><small>${t("questReward")}</small><strong>${esc(titleName("title:awakened"))}</strong></span></div><div class="button-row"><button class="primary" id="quest-title">${t("selectTitle")}</button><button id="quest-close">${t("close")}</button></div></section>`,
+      `<section class="system-window done"><div class="eyebrow">${t("questSystem")}</div><h2>${t("questDone")}</h2><p>${t("questDoneText")}</p><div class="quest-reward">${icon("star")}<span><small>${t("questReward")}</small><strong>${esc(titleName("title:awakened"))}</strong></span></div><div class="button-row"><button class="primary" id="quest-title">${t("takeTitle")}</button><button id="quest-close">${t("close")}</button></div></section>`,
     );
     $("#quest-close", d).onclick = () => d.close();
     $("#quest-title", d).onclick = async () => {
