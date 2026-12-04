@@ -1983,3 +1983,4 @@ body.reduced .edge-fresh{animation:none}
 body.reduced .quest-tracker,body.reduced .atlas-node.quest-target .medal,body.reduced .atlas-claim.quest-target{animation:none}
 button.danger{border-color:#c4566a;color:#ffb3c0;background:#3a121b}
 button.danger:hover{background:#4c1823}
+.panel.dim{opacity:.6}.panel.dim:hover{opacity:1}
