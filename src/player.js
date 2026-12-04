@@ -139,6 +139,10 @@ async function refresh() {
 }
 function render() {
   if (!state) return;
+  renderMap();
+  questAfterRender();
+}
+function renderMap() {
   document.body.classList.toggle("reduced", reduced());
   const h = progress(state.xp, state.rules.hero_step, state.rules.hero_max);
   const lead = leaders(state.skills);
@@ -150,6 +154,7 @@ function render() {
     chrome() +
     `<main class="atlas-shell"><svg id="atlas" aria-label="${t("skills")}" tabindex="0"><g class="world"></g></svg>
     <div class="atlas-hud"><strong>${esc(state.profile.name)}</strong> <b>${rank(h.level)}</b><small>${t("level")} ${number(h.level)} · ${number(state.xp)} XP</small></div>
+    ${questTrackerHTML()}
     <div class="map-tools">${[
       ["out", "zoomOut", "−"],
       ["home", "mapHome", "⌖"],
@@ -240,8 +245,109 @@ function awakenDialog(s) {
     } finally {
       camera.awakening = null;
       celebrating = false;
+      questAfterRender();
     }
   };
+}
+// Intro quest "Awakening": steps are derived from real progress; the server grants the title.
+const QUEST = "quest:awakening";
+let questShown = false,
+  questBusy = false;
+function quest() {
+  const has = (k) => state.collection.includes(k);
+  if (has(QUEST + ":done")) return null;
+  const awakened = state.skills.filter((s) => s.awakened_at);
+  const accepted = state.history.some((h) => h.delta > 0);
+  const submitted = accepted || state.tasks.some((x) => x.latest);
+  // Steps count strictly in order: a later step is done only after the earlier ones.
+  const raw = [awakened.length > 0, submitted, accepted && !state.events.length];
+  const steps = raw.map((v, i) => raw.slice(0, i + 1).every(Boolean));
+  const current = steps.indexOf(false);
+  const openSkill = awakened.find((s) =>
+    state.tasks.some((x) => x.skill_id === s.id && x.accepted_x < x.y && x.latest?.status !== "pending"),
+  );
+  const hint = [
+    t("questHint1"),
+    openSkill ? t("questHint2") : t("questHint2Wait"),
+    accepted ? t("questHint3") : t("questHintReview"),
+  ][current];
+  const target = [
+    "dormant",
+    openSkill ? openSkill.id : null,
+    accepted ? "claim" : null,
+  ][current];
+  return { started: has(QUEST + ":start"), steps, current, hint, target };
+}
+function questTrackerHTML() {
+  const q = quest();
+  if (!q || !q.started || q.current < 0) return "";
+  return `<button class="quest-tracker" id="quest-tracker"><span class="eyebrow">${t("questSystem")} · ${t("questTitle")} · ${q.current + 1}/3</span><strong>${t("questStep" + (q.current + 1))}</strong><small>${esc(q.hint)}</small></button>`;
+}
+function questStepsHTML(q) {
+  return `<ol class="quest-steps">${q.steps.map((done, i) => `<li class="${done ? "done" : i === q.current ? "current" : ""}"><span>${done ? "✓" : i + 1}</span>${t("questStep" + (i + 1))}</li>`).join("")}</ol>`;
+}
+function questAfterRender() {
+  const q = quest();
+  if (!q) return;
+  $("#quest-tracker")?.addEventListener("click", () => questWindow(false));
+  // Point at what to tap next.
+  if (q.target === "dormant")
+    document.querySelectorAll('[data-state="dormant"]').forEach((n) => n.classList.add("quest-target"));
+  else if (q.target === "claim") $("#claim")?.classList.add("quest-target");
+  else if (q.target) $(`[data-skill="${q.target}"]`)?.classList.add("quest-target");
+  if (celebrating || $("#dialog").open) return;
+  if (!q.started && !questShown) {
+    questShown = true;
+    questWindow(true);
+  } else if (q.started && q.current < 0 && !questBusy) completeQuest();
+}
+function questWindow(intro) {
+  const q = quest();
+  if (!q) return;
+  const d = dialog(
+    `<section class="system-window"><div class="eyebrow">${t("questSystem")}</div><h2>${t("questTitle")}</h2><p>${t("questIntro")}</p>${questStepsHTML(q)}${intro ? "" : `<p class="muted">${esc(q.hint || "")}</p>`}<div class="button-row"><button class="primary" id="quest-ok">${intro ? t("questAccept") : t("close")}</button></div></section>`,
+  );
+  $("#quest-ok", d).onclick = async () => {
+    if (!intro) return d.close();
+    armSound();
+    $("#quest-ok", d).disabled = true;
+    try {
+      await mutate("intro_quest", { profile_id: profileID, step: "start" });
+      state = await api("state", { profile_id: profileID });
+      playSound(false);
+      d.close();
+      render();
+    } catch (err) {
+      toast(errorText(err), true);
+      $("#quest-ok", d).disabled = false;
+    }
+  };
+}
+async function completeQuest() {
+  questBusy = true;
+  try {
+    await mutate("intro_quest", { profile_id: profileID, step: "complete" });
+    state = await api("state", { profile_id: profileID });
+    render();
+    playSound(true);
+    const d = dialog(
+      `<section class="system-window done"><div class="eyebrow">${t("questSystem")}</div><h2>${t("questDone")}</h2><p>${t("questDoneText")}</p><div class="quest-reward">${icon("star")}<span><small>${t("questReward")}</small><strong>${esc(titleName("title:awakened"))}</strong></span></div><div class="button-row"><button class="primary" id="quest-title">${t("selectTitle")}</button><button id="quest-close">${t("close")}</button></div></section>`,
+    );
+    $("#quest-close", d).onclick = () => d.close();
+    $("#quest-title", d).onclick = async () => {
+      try {
+        await mutate("settings", { profile_id: profileID, active_title: "title:awakened" });
+        state = await api("state", { profile_id: profileID });
+        d.close();
+      } catch (err) {
+        toast(errorText(err), true);
+      }
+    };
+  } catch (err) {
+    // Not complete on the server yet (e.g. a reward is still unseen): try again later.
+  } finally {
+    questBusy = false;
+  }
 }
 function loreHTML(text, color) {
   return text && !text.startsWith("lore.")
@@ -483,6 +589,7 @@ async function claimReward() {
         ack.disabled = false;
       } finally {
         celebrating = false;
+      questAfterRender();
       }
     };
   } catch (e) {
