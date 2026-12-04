@@ -83,6 +83,8 @@ async function showProfiles() {
     );
     $("select[name=language]").onchange = (e) => {
       localStorage.setItem("hunter.language", e.target.value);
+      // An explicit choice here is carried into the profile the player enters next.
+      sessionStorage.setItem("hunter.pickedLanguage", e.target.value);
       showProfiles();
     };
   } catch (e) {
@@ -101,6 +103,16 @@ async function loadProfile(id) {
     const data = await api("state", { profile_id: id });
     if (epoch !== generation) return;
     state = data;
+    const picked = sessionStorage.getItem("hunter.pickedLanguage");
+    sessionStorage.removeItem("hunter.pickedLanguage");
+    if (picked && picked !== state.profile.language) {
+      try {
+        await mutate("settings", { profile_id: id, language: picked });
+        state.profile.language = picked;
+      } catch {
+        // Keep the stored language if saving fails; it can be changed in settings.
+      }
+    }
     setLanguage(state.profile.language);
     localStorage.setItem("hunter.language", lang);
     history.replaceState({}, "", location.pathname + "?profile=" + id);

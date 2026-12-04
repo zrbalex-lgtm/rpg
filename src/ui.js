@@ -67,7 +67,11 @@ export function dialog(content) {
     );
   };
   let pressedOutside = false;
-  d.onpointerdown = (e) => (pressedOutside = outside(e));
+  // Block body on purpose: a handler property returning false would cancel the press,
+  // which stops selects from opening and inputs from taking focus.
+  d.onpointerdown = (e) => {
+    pressedOutside = outside(e);
+  };
   d.onclick = (e) => {
     if (pressedOutside && outside(e)) d.close();
     pressedOutside = false;
