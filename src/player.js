@@ -33,6 +33,7 @@ import {
   values,
 } from "./ui.js";
 import { xp } from "./progression.js";
+import { loadArtwork } from "./themes/heroes.js";
 let state = null,
   profileID = null,
   selected = null,
@@ -151,6 +152,11 @@ async function refresh() {
 }
 function render() {
   if (!state) return;
+  // Profile artwork from the server: show the map now, re-render once the image is in.
+  const meta = state.profile.artwork;
+  loadArtwork(meta, () => api("artwork", { profile_id: profileID })).then(
+    (ready) => ready && state?.profile.artwork?.version === meta.version && !celebrating && render(),
+  );
   renderMap();
   questAfterRender();
 }
@@ -571,7 +577,7 @@ async function claimReward() {
         state.skills.find((s) => s.id === p.skill) || { id: p.skill || "" },
       ),
       p.title ? titleName(p.title) : "",
-      state.profile.hero_art,
+      state.profile,
     );
     // 1) The reward card; 2) after "accept" it closes; 3) the map animation plays.
     const d = dialog(scene.html);
