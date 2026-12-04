@@ -323,17 +323,48 @@ function skillsView() {
     (s) => s.profile_id === selectedProfile,
   );
   $("#content").innerHTML =
-    `<div class="row">${profileSelect()}<button id="new-skill">${t("newSkill")}</button></div><div class="skill-admin-grid">${data.skills
-      .map((s) => {
-        const x = ps.find((x) => x.skill_id === s.id);
-        return `<article class="panel"><div class="row"><h2 style="color:${s.color}">${esc(name(s))}</h2><span>${s.archived ? t("archived") : ""}</span></div><p>${t("enabled")}: ${t(x?.enabled ? "yes" : "no")} · ${t(x?.unlocked_at ? "unlocked" : "locked")}</p><button data-config="${s.id}">${t("conditions")}</button><button data-edit-skill="${s.id}">${t("edit")}</button><button data-rewards="${s.id}">${t("skillRewards")}</button></article>`;
+    `<div class="row">${profileSelect()}<button id="new-skill">${t("newSkill")}</button></div><p class="muted">${t("skillCatalogHint")}</p>${[true, false]
+      .map((on) => {
+        // Skills of the selected profile first, then the rest of the shared catalogue.
+        const list = data.skills.filter((s) => !!ps.find((x) => x.skill_id === s.id)?.enabled === on);
+        if (!list.length) return "";
+        return `<h3>${on ? t("profileSkills", { name: esc(profileName(selectedProfile)) }) : t("otherSkills")}</h3><div class="skill-admin-grid">${list
+          .map((s) => {
+            const x = ps.find((x) => x.skill_id === s.id);
+            return `<article class="panel ${on ? "" : "dim"}"><div class="row"><h2 style="color:${s.color}">${esc(name(s))}</h2><span>${s.archived ? t("archived") : ""}</span></div><p>${on ? t(x?.unlocked_at ? "unlocked" : "locked") : t("notInProfile")}</p><button class="${on ? "" : "primary"}" data-toggle-skill="${s.id}">${on ? t("removeFromProfile", { name: esc(profileName(selectedProfile)) }) : t("addToProfile", { name: esc(profileName(selectedProfile)) })}</button><button data-config="${s.id}">${t("conditions")}</button><button data-edit-skill="${s.id}">${t("edit")}</button><button data-rewards="${s.id}">${t("skillRewards")}</button></article>`;
+          })
+          .join("")}</div>`;
       })
-      .join("")}</div>`;
+      .join("")}`;
   $("select[name=profile_id]").onchange = (e) => {
     selectedProfile = e.target.value;
     skillsView();
   };
   $("#new-skill").onclick = () => editSkill();
+  // Add/remove a catalogue skill for the selected profile only; other profiles are not touched.
+  $$("[data-toggle-skill]").forEach(
+    (b) =>
+      (b.onclick = async () => {
+        const id = b.dataset.toggleSkill;
+        const x = ps.find((x) => x.skill_id === id);
+        const enable = !x?.enabled;
+        const condition = x?.condition || { mode: "AND", items: [] };
+        b.disabled = true;
+        try {
+          await run("admin_profile_skill", {
+            profile_id: selectedProfile,
+            skill_id: id,
+            enabled: enable,
+            condition,
+            // A skill added without conditions is available right away (the player awakens it).
+            unlock: enable && !condition.items?.length,
+          });
+        } catch (e) {
+          toast(errorText(e), true);
+          b.disabled = false;
+        }
+      }),
+  );
   $$("[data-rewards]").forEach(
     (b) => (b.onclick = () => skillRewards(b.dataset.rewards)),
   );
