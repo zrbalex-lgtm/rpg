@@ -1981,3 +1981,5 @@ body.reduced .edge-fresh{animation:none}
 .atlas-claim.quest-target{animation:claim-pulse 1.4s ease-in-out infinite}
 @keyframes claim-pulse{50%{box-shadow:0 0 0 6px #9fb8ff44,0 0 24px #9fb8ff88}}
 body.reduced .quest-tracker,body.reduced .atlas-node.quest-target .medal,body.reduced .atlas-claim.quest-target{animation:none}
+button.danger{border-color:#c4566a;color:#ffb3c0;background:#3a121b}
+button.danger:hover{background:#4c1823}
