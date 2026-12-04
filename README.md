@@ -1,5 +1,7 @@
 # Hunter — семейная учебная RPG
 
+> Агентам: начните с [`AGENTS.md`](AGENTS.md) — там структура, правила работы, Supabase и типовые операции.
+
 Статическое приложение для `https://zrbalex-lgtm.github.io/rpg/`; админка — `https://zrbalex-lgtm.github.io/rpg/admin/`. PostgreSQL в существующем Supabase **Home projects** (`opufwbpkuofxhfmlqhqq`) выполняет все значимые действия. Миша начинает с уровня 1, 0 XP, без заданий и выдуманной истории.
 
 ## Архитектура
