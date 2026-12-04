@@ -182,6 +182,13 @@ const rows = {
   save: ["Сохранить", "Speichern", "Save"],
   saved: ["Сохранено", "Gespeichert", "Saved"],
   cancel: ["Отмена", "Abbrechen", "Cancel"],
+  heroArt: ["Облик героя", "Heldenbild", "Hero look"],
+  deleteSkill: ["Удалить умение", "Fähigkeit löschen", "Delete skill"],
+  deleteSkillConfirm: [
+    "Умение исчезнет у всех профилей вместе с заданиями, по которым ещё не было результатов. Если по умению уже есть результаты или начисленный опыт, удалить его нельзя — тогда отметь «В архиве», и прогресс сохранится.",
+    "Die Fähigkeit verschwindet bei allen Profilen, zusammen mit Aufgaben ohne Ergebnisse. Gibt es bereits Ergebnisse oder Erfahrung, kann sie nicht gelöscht werden – dann «Archiviert» wählen, der Fortschritt bleibt erhalten.",
+    "The skill disappears from all profiles together with assignments that have no results yet. If it already has results or earned XP it cannot be deleted – mark it “Archived” instead and the progress is kept.",
+  ],
   loading: [
     "Соединение с системой…",
     "Verbindung zum System…",
@@ -547,6 +554,11 @@ const errors = {
     "Запись не найдена.",
     "Eintrag nicht gefunden.",
     "Record not found.",
+  ],
+  skill_has_history: [
+    "По этому умению уже есть результаты или опыт. Удалить нельзя — отметь «В архиве», чтобы скрыть его.",
+    "Diese Fähigkeit hat bereits Ergebnisse oder Erfahrung. Löschen ist nicht möglich – wähle «Archiviert», um sie auszublenden.",
+    "This skill already has results or XP. It cannot be deleted – mark it “Archived” to hide it.",
   ],
   quest_incomplete: [
     "Квест ещё не выполнен.",

@@ -15,6 +15,7 @@ import {
   numeric,
 } from "./ui.js";
 import QRCode from "qrcode";
+import { heroArts } from "./themes/heroes.js";
 let data = null,
   tab = "queue",
   selectedProfile = "",
@@ -246,7 +247,12 @@ function profilesView() {
   $("#content").innerHTML =
     `<div class="admin-columns"><section class="panel"><h2>${t("manageProfiles")}</h2>${profileSelect()}${
       p
-        ? `<form id="profile">${input("name", t("displayName"), "text", p.name, 'required maxlength="60"')}${languages("profile_language", p.language)}<h3>${t("themePolicy")}</h3>${input("theme_days", t("days"), "number", p.theme_days, 'min="0" max="365" required')}${input("theme_tasks", t("taskCount"), "number", p.theme_tasks, 'min="0" max="10000" required')}${select(
+        ? `<form id="profile">${input("name", t("displayName"), "text", p.name, 'required maxlength="60"')}${languages("profile_language", p.language)}${select(
+            "hero_art",
+            t("heroArt"),
+            Object.entries(heroArts).map(([id, a]) => [id, name(a)]),
+            p.hero_art || "hunter",
+          )}<h3>${t("themePolicy")}</h3>${input("theme_days", t("days"), "number", p.theme_days, 'min="0" max="365" required')}${input("theme_tasks", t("taskCount"), "number", p.theme_tasks, 'min="0" max="10000" required')}${select(
             "theme_mode",
             t("conditions"),
             [
@@ -266,6 +272,7 @@ function profilesView() {
       run("admin_profile", {
         ...numeric(v, "theme_days", "theme_tasks"),
         language: v.profile_language,
+        hero_art: v.hero_art,
         profile_id: p.id,
       }),
     );
@@ -366,8 +373,23 @@ function editSkill(id) {
         }[x],
       ]),
       s?.icon || "spark",
-    )}${input("sort", t("order"), "number", s?.sort || 8, 'required min="0" max="100"')}<label class="check"><input name="archived" type="checkbox" ${s?.archived ? "checked" : ""}>${t("archived")}</label><button class="primary" type="submit">${t("save")}</button></form>`,
+    )}${input("sort", t("order"), "number", s?.sort || 8, 'required min="0" max="100"')}<label class="check"><input name="archived" type="checkbox" ${s?.archived ? "checked" : ""}>${t("archived")}</label><button class="primary" type="submit">${t("save")}</button>${s ? `<button type="button" class="danger" id="delete-skill">${t("deleteSkill")}</button>` : ""}</form>`,
   );
+  if (s)
+    $("#delete-skill", d).onclick = () => {
+      const c = dialog(
+        `<h2>${t("deleteSkill")} · ${esc(name(s))}</h2><p>${t("deleteSkillConfirm")}</p><div class="row"><button class="danger" id="confirm-delete">${t("deleteSkill")}</button><button id="cancel-delete">${t("cancel")}</button></div>`,
+      );
+      $("#cancel-delete", c).onclick = () => c.close();
+      $("#confirm-delete", c).onclick = async () => {
+        try {
+          await run("admin_delete_skill", { id: s.id });
+          c.close();
+        } catch (e) {
+          toast(errorText(e), true);
+        }
+      };
+    };
   wireForm("#edit-skill", async (v, f) => {
     await run("admin_skill", {
       id: v.id,

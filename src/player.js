@@ -571,6 +571,7 @@ async function claimReward() {
         state.skills.find((s) => s.id === p.skill) || { id: p.skill || "" },
       ),
       p.title ? titleName(p.title) : "",
+      state.profile.hero_art,
     );
     // 1) The reward card; 2) after "accept" it closes; 3) the map animation plays.
     const d = dialog(scene.html);

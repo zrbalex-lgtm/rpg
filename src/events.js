@@ -1,5 +1,5 @@
 import { t, number } from "./i18n.js";
-import { stage } from "./progression.js";
+import { heroFrame } from "./themes/heroes.js";
 import { esc, icon, $ } from "./ui.js";
 import { solo } from "./themes/solo.js";
 let audioContext;
@@ -390,7 +390,13 @@ export async function awakenScene(skillId, color = "#88cfff") {
   await frames(900, () => drawSparks());
   fx.remove();
 }
-export function rewardPresentation(e, skillLabel, titleLabel) {
+function rewardCharacter(heroArt, level, label) {
+  const f = heroFrame(heroArt, level);
+  return f.sprite
+    ? `<div class="reward-character stage-${f.index}" role="img" aria-label="${esc(label)}"></div>`
+    : `<div class="reward-character" role="img" aria-label="${esc(label)}" style="background:url('${esc(f.src)}') center bottom / contain no-repeat"></div>`;
+}
+export function rewardPresentation(e, skillLabel, titleLabel, heroArt) {
   const p = e.payload;
   const major = p.new_rank !== p.old_rank || p.new_level > p.old_level;
   const title =
@@ -411,6 +417,6 @@ export function rewardPresentation(e, skillLabel, titleLabel) {
                   : t("xpAward");
   return {
     major,
-    html: `<div class="reward-scene ${major ? "major" : ""}"><div class="reward-rings"></div>${major ? `<div class="reward-character stage-${stage(p.new_level || 1)}" role="img" aria-label="${esc(t("rank." + p.new_rank))}"></div>` : `<div class="reward-glyph">${icon(e.kind === "title_unlocked" ? "star" : e.kind === "skill_unlocked" ? "rune" : "spark")}</div>`}<div class="eyebrow">${t("system")}</div><h2>${title}</h2><strong>${p.delta !== undefined ? `${p.delta >= 0 ? "+" : ""}${number(p.delta)} XP` : p.title ? esc(titleLabel) : esc(skillLabel)}</strong>${p.new_level ? `<p>${t("level")} ${p.old_level} → ${p.new_level} · ${t("rank")} ${p.new_rank}</p>` : ""}${p.new_skill_level > p.old_skill_level ? `<p>${t("skillUp")}: ${p.new_skill_level}</p>` : ""}<button class="primary" id="ack">${t("acceptReward")}</button></div>`,
+    html: `<div class="reward-scene ${major ? "major" : ""}"><div class="reward-rings"></div>${major ? rewardCharacter(heroArt, p.new_level || 1, t("rank." + p.new_rank)) : `<div class="reward-glyph">${icon(e.kind === "title_unlocked" ? "star" : e.kind === "skill_unlocked" ? "rune" : "spark")}</div>`}<div class="eyebrow">${t("system")}</div><h2>${title}</h2><strong>${p.delta !== undefined ? `${p.delta >= 0 ? "+" : ""}${number(p.delta)} XP` : p.title ? esc(titleLabel) : esc(skillLabel)}</strong>${p.new_level ? `<p>${t("level")} ${p.old_level} → ${p.new_level} · ${t("rank")} ${p.new_rank}</p>` : ""}${p.new_skill_level > p.old_skill_level ? `<p>${t("skillUp")}: ${p.new_skill_level}</p>` : ""}<button class="primary" id="ack">${t("acceptReward")}</button></div>`,
   };
 }

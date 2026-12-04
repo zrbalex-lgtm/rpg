@@ -1,6 +1,7 @@
 import { esc, icon } from "./ui.js";
 import { t, name, skillName, number, dictionaries, lang } from "./i18n.js";
-import { progress, rank, ranks, stage } from "./progression.js";
+import { progress, rank, ranks } from "./progression.js";
+import { heroFrame } from "./themes/heroes.js";
 
 export function milestones(level, cap) {
   return [
@@ -199,6 +200,7 @@ export function atlas(state, selected, camera, action) {
     });
   }
   const layers = heroLayers(heroLevel);
+  const art = heroFrame(state.profile.hero_art, heroLevel);
   const hero = node(
     0,
     0,
@@ -230,7 +232,11 @@ export function atlas(state, selected, camera, action) {
       </g>
       <g mask="url(#portal-portrait)" style="mix-blend-mode:screen">
         <svg class="hero-art-img" x="-35" y="-64" width="70" height="140" viewBox="0 0 70 140" overflow="hidden">
-          <image href="assets/hunter-evolution.webp" x="${-stage(heroLevel) * 70}" width="210" height="140"/>
+          ${
+            art.sprite
+              ? `<image href="${art.sprite}" x="${-art.index * 70}" width="210" height="140"/>`
+              : `<image href="${esc(art.src)}" width="70" height="140" preserveAspectRatio="xMidYMax slice"/>`
+          }
         </svg>
       </g>
     </g>
