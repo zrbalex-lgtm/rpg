@@ -59,6 +59,13 @@ function starTile(l) {
   const svgText = `<svg xmlns='http://www.w3.org/2000/svg' width='${l.w}' height='${l.h}'>${dots}</svg>`;
   return (tileCache[l.seed] = `url("data:image/svg+xml,${encodeURIComponent(svgText)}")`);
 }
+// Active title, or the rank title when none is chosen.
+function heroTitle(state, level) {
+  const k = state.profile.active_title;
+  if (!k) return t("rank." + rank(level));
+  const rw = state.rewards?.find((r) => "reward:" + r.id === k);
+  return rw ? name(rw) : t(k);
+}
 // Theme lore for a skill (or one of its rank steps); empty when the theme has none.
 export function skillLore(skill, r) {
   const key = "lore." + skill.id + (r ? "." + r : "");
@@ -230,7 +237,8 @@ export function atlas(state, selected, camera, action) {
     <circle r="70" fill="none" stroke="#050a18" stroke-width="2"/>
     <circle r="74" class="hero-ring" ${layers.ring ? `style="stroke:${layers.ring}"` : ""}/>
     ${layers.front}` +
-      label(state.profile.name, 97),
+      label(state.profile.name, 97) +
+      label(`${heroTitle(state, heroLevel)} · ${t("level")} ${number(heroLevel)}`, 114, true),
     'data-open="hero"',
   );
   const satellites = [

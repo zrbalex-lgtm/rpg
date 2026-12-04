@@ -1959,7 +1959,7 @@ body.reduced .hero-spin,body.reduced .hero-spin-rev,body.reduced .hero-orbit,bod
 body.reduced .atlas-node .bob,body.reduced .atlas-node[data-state="dormant"] .rim{animation:none}
 body.reduced .edge-fresh{animation:none}
 /* Intro quest: System window, tracker on the map and pulsing hints. */
-.quest-tracker{position:absolute;z-index:1;left:16px;top:68px;max-width:min(240px,calc(100% - 32px));text-align:left;display:grid;gap:2px;padding:8px 12px;border:1px solid #5f7fd07a;border-radius:10px;background:linear-gradient(135deg,#0d1730f0,#140f2ae8);box-shadow:0 0 18px #4f6bd833,inset 0 0 0 1px #ffffff08;color:#e6eeff;cursor:pointer;animation:quest-glow 3s ease-in-out infinite}
+.quest-tracker{position:absolute;z-index:1;right:16px;top:14px;max-width:min(240px,calc(100% - 32px));text-align:left;display:grid;gap:2px;padding:8px 12px;border:1px solid #5f7fd07a;border-radius:10px;background:linear-gradient(135deg,#0d1730f0,#140f2ae8);box-shadow:0 0 18px #4f6bd833,inset 0 0 0 1px #ffffff08;color:#e6eeff;cursor:pointer;animation:quest-glow 3s ease-in-out infinite}
 .quest-tracker .eyebrow{font-size:10px;letter-spacing:.12em;color:#8fb2ff}
 .quest-tracker strong{font-size:13px;font-weight:600}
 .quest-tracker small{font-size:11.5px;color:#aebbd8;line-height:1.35}
