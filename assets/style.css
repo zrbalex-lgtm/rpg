@@ -1958,3 +1958,26 @@ body.reduced .hero-spin,body.reduced .hero-spin-rev,body.reduced .hero-orbit,bod
 .awaken-fx{pointer-events:none}
 body.reduced .atlas-node .bob,body.reduced .atlas-node[data-state="dormant"] .rim{animation:none}
 body.reduced .edge-fresh{animation:none}
+/* Intro quest: System window, tracker on the map and pulsing hints. */
+.quest-tracker{position:absolute;z-index:1;left:16px;top:68px;max-width:min(240px,calc(100% - 32px));text-align:left;display:grid;gap:2px;padding:8px 12px;border:1px solid #5f7fd07a;border-radius:10px;background:linear-gradient(135deg,#0d1730f0,#140f2ae8);box-shadow:0 0 18px #4f6bd833,inset 0 0 0 1px #ffffff08;color:#e6eeff;cursor:pointer;animation:quest-glow 3s ease-in-out infinite}
+.quest-tracker .eyebrow{font-size:10px;letter-spacing:.12em;color:#8fb2ff}
+.quest-tracker strong{font-size:13px;font-weight:600}
+.quest-tracker small{font-size:11.5px;color:#aebbd8;line-height:1.35}
+@keyframes quest-glow{50%{box-shadow:0 0 26px #6a86ff55,inset 0 0 0 1px #ffffff10}}
+.system-window .eyebrow{color:#8fb2ff;letter-spacing:.14em}
+.system-window h2{margin:.2em 0 .4em}
+.quest-steps{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.quest-steps li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;background:#ffffff08;color:#aebbd8}
+.quest-steps li span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid #5f7fd0;font-size:12px;flex:none}
+.quest-steps li.current{color:#eef3ff;background:#4f6bd822;outline:1px solid #6a86ff66}
+.quest-steps li.done{color:#96e4c9}
+.quest-steps li.done span{background:#96e4c9;border-color:#96e4c9;color:#081022}
+.quest-reward{display:flex;gap:12px;align-items:center;margin:14px 0;padding:12px 14px;border-radius:10px;background:#f5d77a14;border:1px solid #f5d77a55}
+.quest-reward svg{width:28px;height:28px;color:#f5d77a}
+.quest-reward small{display:block;color:#c9b98a;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.quest-reward strong{font-size:18px;color:#fff3c4}
+.atlas-node.quest-target .medal{animation:quest-pulse 1.4s ease-in-out infinite}
+@keyframes quest-pulse{50%{stroke:#fff;stroke-width:5;filter:drop-shadow(0 0 14px var(--ink))}}
+.atlas-claim.quest-target{animation:claim-pulse 1.4s ease-in-out infinite}
+@keyframes claim-pulse{50%{box-shadow:0 0 0 6px #9fb8ff44,0 0 24px #9fb8ff88}}
+body.reduced .quest-tracker,body.reduced .atlas-node.quest-target .medal,body.reduced .atlas-claim.quest-target{animation:none}

@@ -24,6 +24,54 @@ const rows = {
   skills: ["Навыки", "Fähigkeiten", "Skills"],
   quests: ["Задания", "Aufgaben", "Assignments"],
   dormant: ["Ждёт пробуждения", "Wartet auf Erwachen", "Awaiting awakening"],
+  questSystem: ["Система", "System", "System"],
+  questTitle: ["Квест: Пробуждение", "Quest: Erwachen", "Quest: Awakening"],
+  questIntro: [
+    "Ты избран Системой. Выполни три шага, чтобы стать настоящим охотником.",
+    "Das System hat dich auserwählt. Erfülle drei Schritte, um ein echter Hunter zu werden.",
+    "The System has chosen you. Complete three steps to become a true hunter.",
+  ],
+  questAccept: ["Принять квест", "Quest annehmen", "Accept quest"],
+  questStep1: ["Пробуди первое умение", "Erwecke deine erste Fähigkeit", "Awaken your first skill"],
+  questHint1: [
+    "Нажми на любое парящее умение вокруг героя.",
+    "Tippe eine schwebende Fähigkeit um deinen Charakter an.",
+    "Tap any floating skill around your hero.",
+  ],
+  questStep2: [
+    "Выполни первое задание и отправь результат",
+    "Erledige deine erste Aufgabe und sende das Ergebnis",
+    "Complete your first assignment and send the result",
+  ],
+  questHint2: [
+    "Открой пробуждённое умение: задание ждёт на текущей ступени.",
+    "Öffne die erweckte Fähigkeit: Die Aufgabe wartet auf der aktuellen Stufe.",
+    "Open your awakened skill: the assignment waits on the current step.",
+  ],
+  questHint2Wait: [
+    "Первое задание скоро появится в ветке пробуждённого умения.",
+    "Die erste Aufgabe erscheint bald im Pfad der erweckten Fähigkeit.",
+    "Your first assignment will soon appear in the awakened skill’s path.",
+  ],
+  questStep3: ["Получи первую награду", "Hole deine erste Belohnung", "Claim your first reward"],
+  questHint3: [
+    "Нажми кнопку награды внизу экрана.",
+    "Tippe unten auf die Belohnungstaste.",
+    "Tap the reward button at the bottom of the screen.",
+  ],
+  questHintReview: [
+    "Результат на проверке. Как только его примут, Система начислит опыт.",
+    "Dein Ergebnis wird geprüft. Sobald es angenommen ist, gibt das System Erfahrung.",
+    "Your result is being reviewed. Once it is accepted, the System grants XP.",
+  ],
+  questDone: ["Квест выполнен!", "Quest erfüllt!", "Quest complete!"],
+  questDoneText: [
+    "Теперь ты охотник. Пробуждай умения, выполняй задания и открывай новые ранги.",
+    "Jetzt bist du ein Hunter. Erwecke Fähigkeiten, erledige Aufgaben und erreiche neue Ränge.",
+    "You are a hunter now. Awaken skills, complete assignments and reach new ranks.",
+  ],
+  questReward: ["Награда", "Belohnung", "Reward"],
+  "title:awakened": ["Пробуждённый", "Der Erwachte", "The Awakened"],
   awakenQuestion: [
     "Начать развивать это умение?",
     "Diese Fähigkeit jetzt entwickeln?",
@@ -498,6 +546,11 @@ const errors = {
     "Запись не найдена.",
     "Eintrag nicht gefunden.",
     "Record not found.",
+  ],
+  quest_incomplete: [
+    "Квест ещё не выполнен.",
+    "Die Quest ist noch nicht erfüllt.",
+    "The quest is not complete yet.",
   ],
   skill_not_awakened: [
     "Сначала пробуди это умение: нажми на него на карте.",
