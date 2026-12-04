@@ -33,7 +33,7 @@ import {
   values,
 } from "./ui.js";
 import { xp } from "./progression.js";
-import { loadArtwork } from "./themes/heroes.js";
+import { loadArtwork, heroFrame, customArt } from "./themes/heroes.js";
 let state = null,
   profileID = null,
   selected = null,
@@ -77,11 +77,17 @@ async function showProfiles() {
     if (epoch !== generation) return;
     app.innerHTML =
       chrome() +
-      `<main class="choose"><div class="eyebrow">${t("system")}</div><h1>${t("choose")}</h1><p class="muted">${t("chooseHint")}</p><div class="profile-grid">${profiles.map((p) => `<button class="profile-card" data-profile="${p.id}"><div class="mini-hero"></div><span>${esc(p.name)}</span><small>${t("enter")} →</small></button>`).join("") || `<p>${t("emptyProfiles")}</p>`}</div><div class="choose-footer">${languages()}</div></main>`;
+      `<main class="choose"><div class="eyebrow">${t("system")}</div><h1>${t("choose")}</h1><p class="muted">${t("chooseHint")}</p><div class="profile-grid">${profiles.map((p) => `<button class="profile-card" data-profile="${p.id}"><div class="mini-hero" style="${miniHeroStyle(p)}"></div><span>${esc(p.name)}</span><small>${t("enter")} →</small></button>`).join("") || `<p>${t("emptyProfiles")}</p>`}</div><div class="choose-footer">${languages()}</div></main>`;
     chromeEvents();
     $$("[data-profile]").forEach(
       (b) => (b.onclick = () => loadProfile(b.dataset.profile)),
     );
+    // Profiles with their own artwork: swap the card picture in once it is loaded.
+    for (const p of profiles)
+      loadArtwork(p.artwork, () => api("artwork", { profile_id: p.id })).then(() => {
+        const el = $(`[data-profile="${p.id}"] .mini-hero`);
+        if (el && epoch === generation) el.setAttribute("style", miniHeroStyle(p));
+      });
     $("select[name=language]").onchange = (e) => {
       localStorage.setItem("hunter.language", e.target.value);
       // An explicit choice here is carried into the profile the player enters next.
@@ -91,6 +97,14 @@ async function showProfiles() {
   } catch (e) {
     fail(e, showProfiles);
   }
+}
+// Current hero picture for a profile card (built-in sprite or the profile's own artwork).
+function miniHeroStyle(p) {
+  const f = heroFrame(p.hero_art, p.level || 1, customArt(p.artwork));
+  if (!f.sprite) return `background:url('${f.src}') center bottom / contain no-repeat`;
+  const x = f.count > 1 ? (f.index / (f.count - 1)) * 100 : 0;
+  // The built-in sprite has a dark backdrop, so it is screen-blended; profile art is transparent.
+  return `background:url('${f.sprite}') ${x}% 100% / ${f.count * 100}% 100% no-repeat${f.builtin ? ";mix-blend-mode:screen" : ""}`;
 }
 async function loadProfile(id) {
   const epoch = ++generation;
