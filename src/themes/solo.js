@@ -37,6 +37,10 @@ Object.entries({
   english: ["Язык странствий", "Sprache der Reisen", "Language of journeys"],
   sport: ["Сила охотника", "Kraft des Hunters", "Hunter’s strength"],
   creative: ["Искра творения", "Funke der Schöpfung", "Spark of creation"],
+  // Skill id "latain" is the id created in the admin panel; keep it as is.
+  latain: ["Наречие древних", "Sprache der Alten", "Tongue of the ancients"],
+  biology: ["Тайны жизни", "Geheimnisse des Lebens", "Secrets of life"],
+  history: ["Хроники эпох", "Chroniken der Zeitalter", "Chronicles of the ages"],
 }).forEach(([k, v]) => (translations["skill." + k] = v));
 
 export const solo = {
@@ -83,6 +87,21 @@ const paths = {
     "Искатель искр|Мастер эскиза|Изобретатель|Ткач образов|Архитектор грёз|Создатель миров|Ваятель звёзд|Монарх творения",
     "Funkensucher|Skizzenmeister|Erfinder|Bildweber|Traumarchitekt|Weltenschöpfer|Sternenbildner|Schöpfungsmonarch",
     "Spark seeker|Sketch master|Inventor|Image weaver|Dream architect|World maker|Star sculptor|Creation monarch",
+  ],
+  latain: [
+    "Переписчик|Толкователь надписей|Знаток склонений|Хранитель кодексов|Оратор форума|Магистр риторики|Голос Империи|Монарх латыни",
+    "Abschreiber|Inschriftendeuter|Deklinationskenner|Hüter der Kodizes|Redner des Forums|Magister der Rhetorik|Stimme des Imperiums|Monarch des Lateins",
+    "Copyist|Inscription reader|Declension adept|Codex keeper|Forum orator|Master of rhetoric|Voice of the Empire|Latin monarch",
+  ],
+  biology: [
+    "Наблюдатель|Собиратель образцов|Знаток клеток|Следопыт экосистем|Мастер эволюции|Хранитель генома|Голос биосферы|Монарх жизни",
+    "Beobachter|Probensammler|Zellkenner|Ökosystem-Fährtenleser|Meister der Evolution|Hüter des Genoms|Stimme der Biosphäre|Monarch des Lebens",
+    "Observer|Specimen collector|Cell adept|Ecosystem tracker|Master of evolution|Genome keeper|Voice of the biosphere|Monarch of life",
+  ],
+  history: [
+    "Искатель артефактов|Чтец летописей|Хранитель дат|Знаток династий|Стратег эпох|Архивариус империй|Страж времён|Монарх времени",
+    "Artefaktsucher|Chronikleser|Hüter der Jahreszahlen|Kenner der Dynastien|Stratege der Epochen|Archivar der Reiche|Wächter der Zeiten|Monarch der Zeit",
+    "Artifact seeker|Chronicle reader|Keeper of dates|Dynasty expert|Strategist of eras|Archivist of empires|Warden of ages|Monarch of time",
   ],
 };
 for (const [skill, locales] of Object.entries(paths)) {
