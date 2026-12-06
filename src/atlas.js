@@ -126,8 +126,15 @@ export function atlas(state, selected, camera, action) {
   }
   const ring = (r) =>
     `<circle class="medal" r="${r}"/><circle class="rim" r="${r - 5}"/>`;
-  const label = (str, y, sub = false) =>
-    `<text y="${y}" class="map-label${sub ? " sub" : ""}">${esc(str)}</text>`;
+  // Two layers instead of paint-order: a dark halo below, light text on top.
+  // Some Safari versions ignore paint-order and draw the stroke over the letters.
+  const label = (str, y, sub = false) => {
+    const cls = sub ? " sub" : "";
+    return (
+      `<text y="${y}" class="map-halo${cls}" aria-hidden="true">${esc(str)}</text>` +
+      `<text y="${y}" class="map-label${cls}" fill="${sub ? "#a9b8d4" : "#eaf3ff"}">${esc(str)}</text>`
+    );
+  };
   let edges = "",
     nodes = "";
   const overview = [];

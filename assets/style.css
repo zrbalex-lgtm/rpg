@@ -1874,7 +1874,9 @@ body:has(.atlas-shell) .topbar {flex:none}
 .atlas-node svg{color:var(--ink)}
 .atlas-node:focus-visible .medal,.atlas-node:hover .medal{fill:#293958;stroke:white;stroke-width:3}
 .atlas-node:focus-visible .hero-ring{stroke:white}
-.map-label,.map-rank{font:500 13px var(--font);letter-spacing:-.01em;text-anchor:middle;fill:#eaf3ff;paint-order:stroke;stroke:#090f20;stroke-width:2.5px;stroke-linejoin:round}
+.map-label,.map-rank,.map-halo{font-family:var(--font);font-size:13px;font-weight:500;letter-spacing:-.01em;text-anchor:middle}
+.map-label,.map-rank{fill:#eaf3ff;stroke:none}
+.map-halo{fill:none;stroke:#090f20;stroke-width:3px;stroke-linejoin:round;stroke-opacity:.9;pointer-events:none}
 .map-rank{font-size:18px;fill:var(--ink)}
 .map-edge{fill:none;stroke-width:2.2}
 .hero-ring{fill:none;stroke:#9dbbd9;stroke-width:1.5;stroke-dasharray:3 3 54 3;filter:drop-shadow(0 0 12px #739ffa66)}
@@ -1905,7 +1907,8 @@ body:has(.atlas-shell) .topbar {flex:none}
 body{font-size:13.5px;-webkit-font-smoothing:antialiased}
 h1,h2,h3,strong,b{font-weight:600;letter-spacing:-.015em}
 h1{letter-spacing:-.025em}
-.map-label.sub{font-size:11px;font-weight:400;fill:#a9b8d4}
+.map-label.sub,.map-halo.sub{font-size:11px;font-weight:400}
+.map-label.sub{fill:#a9b8d4}
 /* Branch steps fade in one after another while the camera flies to a skill. */
 .world.entering [data-step],.world.entering .branch{animation:step-in .45s ease-out var(--delay,0s) both}
 @keyframes step-in{from{opacity:0}}
